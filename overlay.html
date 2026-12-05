@@ -128,44 +128,105 @@
   }
   .lt {
     position: absolute; inset: 0;
-    opacity: 0; visibility: hidden; transform: translateY(10px);
-    transition: opacity 160ms ease, transform 160ms ease, visibility 0s linear 160ms;
+    opacity: 0; visibility: hidden; transform: scale(.985);
+    transition: opacity 180ms ease, transform 180ms ease, visibility 0s linear 260ms;
+    will-change: opacity, transform;
   }
   .lt.on {
-    opacity: 1; visibility: visible; transform: translateY(0);
-    transition: opacity 220ms cubic-bezier(.22, 1, .36, 1), transform 220ms cubic-bezier(.22, 1, .36, 1);
+    opacity: 1; visibility: visible; transform: scale(1);
+    transition: opacity 180ms ease, transform 180ms ease;
+  }
+  .lt-bar {
+    position: absolute; inset: 0;
+    clip-path: inset(0 49% 0 49% round 2px);
+    transition: clip-path 260ms ease-in;
+    will-change: clip-path;
+  }
+  .lt.on .lt-bar {
+    clip-path: inset(0 0 0 0 round 2px);
+    transition: clip-path 460ms cubic-bezier(.16, 1, .3, 1);
   }
   .lt-frame {
     position: absolute; inset: 0; width: 100%; height: 100%;
     display: block; pointer-events: none;
     filter: drop-shadow(0 16px 28px rgba(0, 0, 0, .5));
   }
+  .lt-shine {
+    position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    opacity: 0; transform: translateX(-130%);
+    background: linear-gradient(105deg,
+      rgba(255, 255, 255, 0) 36%,
+      rgba(255, 255, 255, 0) 42%,
+      rgba(255, 255, 255, .55) 50%,
+      rgba(255, 255, 255, 0) 58%,
+      rgba(255, 255, 255, 0) 64%);
+    -webkit-mask-image: url("/assets/lowerthird.svg?v=135715db");
+    mask-image: url("/assets/lowerthird.svg?v=135715db");
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
+  .lt.on .lt-shine {
+    opacity: 1;
+    transform: translateX(130%);
+    transition: transform 760ms cubic-bezier(.2, .8, .2, 1) 220ms, opacity 120ms ease 200ms;
+  }
   .lt-kicker {
-    position: absolute; left: 50%; bottom: calc(100% + 10px);
-    transform: translateX(-50%);
-    font-family: "Spline Sans Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 12px; font-weight: 600; letter-spacing: .16em;
-    text-transform: uppercase; color: #FFFFFF; white-space: nowrap;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, .65), 0 0 12px rgba(0, 0, 0, .35);
+    position: absolute; left: 50%; bottom: calc(100% + 12px);
+    transform: translateX(-50%) translateY(-8px);
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 7px 16px; border-radius: 2px;
+    background: #0B0B0B; color: #FFFFFF;
+    font-family: "Barlow", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    font-size: 18px; font-weight: 800; letter-spacing: .03em;
+    text-transform: uppercase; white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .35);
+    opacity: 0;
+    transition: opacity 160ms ease, transform 160ms ease;
   }
   .lt-kicker:empty { display: none; }
-  .lt-wing {
-    position: absolute; top: 36%; height: 30%;
-    display: flex; flex-direction: column; justify-content: center;
-    gap: 4px; min-width: 0;
+  .lt.on .lt-kicker {
+    opacity: 1; transform: translateX(-50%) translateY(0);
+    transition: opacity 320ms ease 200ms, transform 320ms cubic-bezier(.16, 1, .3, 1) 200ms;
   }
-  .lt-wing.left { left: 11%; width: 31%; align-items: flex-start; text-align: left; }
-  .lt-wing.right { right: 11%; width: 31%; align-items: flex-end; text-align: right; }
-  .lt-label {
-    font-family: "Spline Sans Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 10px; font-weight: 600; letter-spacing: .16em;
-    text-transform: uppercase; color: rgba(11, 11, 11, .62);
+  .lt-wing {
+    position: absolute; top: 34.7%; height: 30.6%;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; min-width: 0; z-index: 2;
+    opacity: 0; filter: blur(6px);
+    transition: opacity 200ms ease-in, transform 200ms ease-in, filter 200ms ease-in;
+  }
+  .lt-wing.left { left: 11%; width: 31%; transform: translateX(-20px); }
+  .lt-wing.right { right: 11%; width: 31%; transform: translateX(20px); }
+  .lt.on .lt-wing {
+    opacity: 1; filter: blur(0); transform: translateX(0);
+    transition: opacity 360ms ease 140ms, transform 360ms cubic-bezier(.16, 1, .3, 1) 140ms, filter 360ms ease 140ms;
   }
   .lt-name {
     max-width: 100%; white-space: nowrap; overflow: hidden;
     font-family: "Barlow", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
-    font-size: 36px; font-weight: 800; line-height: 1;
+    font-size: 48px; font-weight: 800; line-height: 1;
     letter-spacing: -.02em; color: #0B0B0B;
+  }
+  .lt-logo {
+    position: absolute; left: 50%; top: 50%;
+    width: 120px; height: 120px;
+    display: grid; place-items: center; z-index: 3;
+    opacity: 0; transform: translate(-50%, -50%) scale(.78) rotate(-3deg);
+    transition: opacity 200ms ease-in, transform 220ms ease-in;
+  }
+  .lt.on .lt-logo {
+    opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0);
+    transition: opacity 380ms ease 80ms, transform 380ms cubic-bezier(.16, 1, .3, 1) 80ms;
+  }
+  .lt-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .lt-logo-fallback {
+    width: 100%; height: 100%; display: grid; place-items: center;
+    background: #0B0B0B; color: #FFFFFF;
+    border-radius: 6px;
+    font-family: "Barlow", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    font-weight: 800; font-size: 34px; letter-spacing: .04em;
   }
 
   .gone {
@@ -185,6 +246,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition-duration: .001ms !important; transition-delay: 0s !important; }
+    .lt-shine { display: none; }
   }
 </style>
 </head>
@@ -192,10 +254,10 @@
 <!--
 DIRECTION CONTRACT
 THESIS: A crisp 96px content-width scorebug plus a metal matchup lower third — the console stays matte, the lower third is the one glossy broadcast insert.
-OWN-WORLD: White #FFFFFF scorebug, ink #0B0B0B, black number cells, #E8E8E8 hairlines, pink serve dot. Lower third: black shell, silver bevel gradients, white glossy wings, a yellow-green padel racket/ball emblem, soft cast shadow.
-STORY: A viewer reads both teams, the current game and point, and who is serving; the lower third adds the Tim A/Tim B matchup and padel emblem.
+OWN-WORLD: White #FFFFFF scorebug, ink #0B0B0B, black number cells, #E8E8E8 hairlines, pink serve dot. Lower third: black shell, silver bevel gradients, white glossy wings, the global brand logo on a white plate, a black kicker tab, one specular sweep, soft cast shadow.
+STORY: A viewer reads both teams, the current game and point, and who is serving; the lower third adds the Team A/Team B matchup and the brand logo.
 FIRST VIEWPORT: At 48,48: 96px scorebug, name column measured to the longest name, game 60px, point 84px. Metal lower third 1500×300 centered at the bottom 64px.
-FORM: The established broadcast-hardware world, with one metal lower-third insert; content-width scorebug, fixed lower-third frame, short fade/rise motion.
+FORM: The established broadcast-hardware world, with one metal lower-third insert; content-width scorebug, fixed lower-third frame, center-out reveal + shine + staggered names.
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance.
 -->
 
@@ -227,15 +289,13 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
   <div class="lt-anchor">
     <div class="lt" id="lt" aria-live="polite">
-      <img class="lt-frame" src="/assets/lowerthird.svg?v=2a86b034" alt="">
       <div class="lt-kicker" id="ltKicker"></div>
-      <div class="lt-wing left">
-        <div class="lt-label">Tim A</div>
-        <div class="lt-name" id="ltNameA"></div>
-      </div>
-      <div class="lt-wing right">
-        <div class="lt-label">Tim B</div>
-        <div class="lt-name" id="ltNameB"></div>
+      <div class="lt-bar">
+        <img class="lt-frame" src="/assets/lowerthird.svg?v=135715db" alt="">
+        <div class="lt-shine" aria-hidden="true"></div>
+        <div class="lt-wing left"><div class="lt-name" id="ltNameA"></div></div>
+        <div class="lt-wing right"><div class="lt-name" id="ltNameB"></div></div>
+        <div class="lt-logo" id="ltLogo"><div class="lt-logo-fallback" id="ltLogoFallback">PS</div></div>
       </div>
     </div>
   </div>
@@ -285,6 +345,9 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   var ltKickerEl = $('ltKicker');
   var ltNameAEl = $('ltNameA');
   var ltNameBEl = $('ltNameB');
+  var ltLogoEl = $('ltLogo');
+  var ltLogoFallback = $('ltLogoFallback');
+  var ltLogoImg = null;
 
   var els = {
     0: { cell: $('nameCellA'), name: $('nameA'), game: $('gameA'), pt: $('ptA'), sets: $('setsA') },
@@ -401,11 +464,33 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   }
 
   function fitLtName(el) {
-    el.style.fontSize = '36px';
-    var size = 36;
+    el.style.fontSize = '48px';
+    var size = 48;
     while (el.scrollWidth > el.clientWidth + 1 && size > 18) {
       size -= 1;
       el.style.fontSize = size + 'px';
+    }
+  }
+
+  function setLtLogo(url) {
+    if (url) {
+      if (!ltLogoImg) {
+        ltLogoImg = document.createElement('img');
+        ltLogoImg.alt = '';
+        ltLogoEl.insertBefore(ltLogoImg, ltLogoEl.firstChild);
+      }
+      if (ltLogoImg.getAttribute('data-src') !== url) {
+        ltLogoImg.setAttribute('data-src', url);
+        ltLogoImg.src = url;
+      }
+      ltLogoImg.style.display = 'block';
+      ltLogoFallback.style.display = 'none';
+    } else {
+      if (ltLogoImg && ltLogoImg.parentNode) {
+        ltLogoImg.parentNode.removeChild(ltLogoImg);
+        ltLogoImg = null;
+      }
+      ltLogoFallback.style.display = 'grid';
     }
   }
 
@@ -428,6 +513,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     ltKickerEl.textContent = kicker;
     ltNameAEl.textContent = left;
     ltNameBEl.textContent = right;
+    setLtLogo(BRAND && BRAND.logoUrl);
     ltEl.classList.add('on');
 
     fitLtName(ltNameAEl);
@@ -484,9 +570,8 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     if (document.fonts && document.fonts.load) {
       Promise.all([
         document.fonts.load('700 24px "Barlow"'),
-        document.fonts.load('800 36px "Barlow"'),
-        document.fonts.load('600 10px "Spline Sans Mono"'),
-        document.fonts.load('600 12px "Spline Sans Mono"')
+        document.fonts.load('800 48px "Barlow"'),
+        document.fonts.load('800 18px "Barlow"')
       ]).catch(function () { /* fallback */ }).then(startPolling);
     } else {
       startPolling();

@@ -28,25 +28,11 @@
       <stop offset=".82" stop-color="#ECEFF2"/>
       <stop offset="1" stop-color="#A6ADB5"/>
     </linearGradient>
-    <radialGradient id="ball" cx=".34" cy=".28" r=".82">
-      <stop offset="0" stop-color="#F4F98A"/>
-      <stop offset=".4" stop-color="#DCE94F"/>
-      <stop offset=".78" stop-color="#AAC02C"/>
-      <stop offset="1" stop-color="#7C921D"/>
-    </radialGradient>
-    <linearGradient id="racket" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset=".5" stop-color="#DFE3E7"/>
-      <stop offset="1" stop-color="#9CA3AB"/>
-    </linearGradient>
     <pattern id="carbon" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
       <rect width="9" height="9" fill="none"/>
       <path d="M0 0V9" stroke="#FFFFFF" stroke-opacity=".055" stroke-width="1.5"/>
       <path d="M4.5 0V9" stroke="#FFFFFF" stroke-opacity=".025" stroke-width="1"/>
     </pattern>
-    <clipPath id="racketHead">
-      <path d="M750 64C792 64 816 95 816 134C816 168 797 192 763 200C751 203 738 201 727 195C705 184 690 159 690 128C690 92 713 64 750 64Z"/>
-    </clipPath>
   </defs>
 
   <!-- Outer black shell -->
@@ -86,27 +72,9 @@
   <path d="M750 38L838 69V211L750 264L662 211V69Z" fill="#0B0C0D" stroke="#A7AEB6" stroke-width="2" stroke-linejoin="round"/>
   <path d="M750 38L838 69V86L750 55L662 86V69Z" fill="#FFFFFF" opacity=".14"/>
 
-  <!-- Padel racket -->
-  <g transform="rotate(30 750 150)">
-    <path d="M750 64C792 64 816 95 816 134C816 168 797 192 763 200C751 203 738 201 727 195C705 184 690 159 690 128C690 92 713 64 750 64Z" fill="url(#racket)" stroke="#C9CED4" stroke-width="2"/>
-    <g clip-path="url(#racketHead)" fill="#596069" opacity=".72">
-      <circle cx="712" cy="92" r="3.1"/><circle cx="728" cy="92" r="3.1"/><circle cx="744" cy="92" r="3.1"/><circle cx="760" cy="92" r="3.1"/><circle cx="776" cy="92" r="3.1"/><circle cx="792" cy="92" r="3.1"/>
-      <circle cx="712" cy="110" r="3.1"/><circle cx="728" cy="110" r="3.1"/><circle cx="744" cy="110" r="3.1"/><circle cx="760" cy="110" r="3.1"/><circle cx="776" cy="110" r="3.1"/><circle cx="792" cy="110" r="3.1"/>
-      <circle cx="712" cy="128" r="3.1"/><circle cx="728" cy="128" r="3.1"/><circle cx="744" cy="128" r="3.1"/><circle cx="760" cy="128" r="3.1"/><circle cx="776" cy="128" r="3.1"/><circle cx="792" cy="128" r="3.1"/>
-      <circle cx="712" cy="146" r="3.1"/><circle cx="728" cy="146" r="3.1"/><circle cx="744" cy="146" r="3.1"/><circle cx="760" cy="146" r="3.1"/><circle cx="776" cy="146" r="3.1"/><circle cx="792" cy="146" r="3.1"/>
-      <circle cx="720" cy="164" r="3.1"/><circle cx="736" cy="164" r="3.1"/><circle cx="752" cy="164" r="3.1"/><circle cx="768" cy="164" r="3.1"/><circle cx="784" cy="164" r="3.1"/>
-      <circle cx="728" cy="182" r="3.1"/><circle cx="744" cy="182" r="3.1"/><circle cx="760" cy="182" r="3.1"/><circle cx="776" cy="182" r="3.1"/>
-    </g>
-    <path d="M750 64C792 64 816 95 816 134" fill="none" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="2"/>
-    <rect x="741" y="188" width="18" height="66" rx="9" fill="#F4F6F8" stroke="#C9CED4" stroke-width="2"/>
-    <rect x="741" y="204" width="18" height="8" fill="#0B0C0D"/>
-    <rect x="741" y="222" width="18" height="8" fill="#0B0C0D"/>
-    <rect x="741" y="240" width="18" height="8" fill="#0B0C0D"/>
-  </g>
-
-  <!-- Ball -->
-  <circle cx="793" cy="211" r="23" fill="url(#ball)" stroke="#C2D53C" stroke-width="1.5"/>
-  <path d="M773 202C783 210 783 220 772 228" fill="none" stroke="#F7FBE0" stroke-width="2" opacity=".85"/>
-  <path d="M812 200C801 208 803 219 814 226" fill="none" stroke="#F7FBE0" stroke-width="2" opacity=".55"/>
-  <circle cx="786" cy="202" r="5" fill="#FFFFFF" opacity=".35"/>
+  <!-- Logo plate. The brand logo is overlaid by the page (HTML) so it can change at runtime. -->
+  <rect x="672" y="72" width="156" height="156" rx="12" fill="url(#shield)" stroke="#F7F8FA" stroke-width="3"/>
+  <rect x="682" y="82" width="136" height="136" rx="8" fill="#FFFFFF" stroke="#C9CED4" stroke-width="2"/>
+  <rect x="690" y="90" width="120" height="120" rx="6" fill="#FFFFFF" opacity=".65"/>
+  <path d="M682 100C682 90 690 82 700 82H800" fill="none" stroke="#FFFFFF" stroke-opacity=".85" stroke-width="2"/>
 </svg>

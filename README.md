@@ -57,9 +57,9 @@ Pola sinkronisasi: **server-authoritative state, replicated by polling**. Overla
 - **Undo instan** — 30 snapshot per match, satu pop per permintaan, hanya di memori.
 - **Serve otomatis** — indikator serve berpindah saat `Game`, bisa dikoreksi manual.
 - **Persistensi aman** — tulis atomik `matches.json.tmp → rename`, debounce 400ms, flush saat shutdown. JSON rusak dikarantina.
-- **Brand global** — satu logo + handle untuk scorebug; upload PNG/JPEG/SVG dengan sanitasi dan cache-busting.
+- **Brand global** — satu logo untuk scorebug dan lower third, plus handle scorebug; upload PNG/JPEG/SVG dengan sanitasi dan cache-busting.
 - **Scorebug terang** — bar putih, sel angka hitam, hairline, titik serve pink, nama penuh yang mengecil otomatis (tanpa ellipsis), fallback logo blok aksen.
-- **Lower third metalik** — frame full-width di tengah bawah, dua panel Tim A/Tim B otomatis dari match, emblem padel racket+bola, kicker opsional; override kiri/kanan dari konsol, preset Match/Kosongkan; source terpisah atau gabungan.
+- **Lower third metalik** — frame full-width di tengah bawah, nama Tim A/Tim B auto dari match dan **rata tengah** (auto-fit 48px), logo brand global di plate tengah, kicker tab hitam; override kiri/kanan dari konsol, preset Match/Kosongkan; source terpisah atau gabungan.
 - **Opsi QA/operasional** — `?bg=1` (latar uji), `?sets=1` (titik set), `?shadow=0` (tanpa bayangan), `?lt=0` (scorebug saja).
 - **Nol dependency** — hanya modul bawaan Node; instalasi = copy folder; offline penuh.
 - **macOS + Windows** — launcher `start-mac.command` / `start-windows.bat`.
@@ -92,7 +92,7 @@ Konsol lapangan punya dua kartu tim besar: nama, blok poin raksasa, sub-sel game
   <img src="docs/screenshots/overlay.png" alt="Overlay 1920x1080: scorebug 96px di 48,48 dan lower third metal di tengah bawah, di atas latar uji" width="100%">
 </p>
 
-Scorebug 96px diletakkan di `48,48`; lebarnya mengikuti nama terpanjang (320–980px) sehingga celah nama–skor tidak melebar. Lower third metal `1500×300px` ada di tengah bawah (`bottom: 64px`) saat `visible`: panel Tim A kiri, panel Tim B kanan, emblem padel di tengah. Latar teal di screenshot adalah `?bg=1` untuk QA; di vMix/OBS latarnya transparan.
+Scorebug 96px diletakkan di `48,48`; lebarnya mengikuti nama terpanjang (320–980px) sehingga celah nama–skor tidak melebar. Lower third metal `1500×300px` ada di tengah bawah (`bottom: 64px`) saat `visible`: panel Tim A kiri, panel Tim B kanan, logo brand di plate tengah. Latar teal di screenshot adalah `?bg=1` untuk QA; di vMix/OBS latarnya transparan.
 
 ### Tie-break
 
@@ -105,10 +105,10 @@ Saat tie-break aktif, kolom poin menampilkan angka `tbPoints` (mis. 8–6), buka
 ### Lower third
 
 <p align="center">
-  <img src="docs/screenshots/lowerthird.png" alt="Lower third metal 1920x1080: frame metalik, panel Tim A dan Tim B, emblem padel racket dan bola di tengah" width="100%">
+  <img src="docs/screenshots/lowerthird.png" alt="Lower third metal 1920x1080: frame metalik, nama Tim A dan Tim B rata tengah, logo brand di plate tengah, kicker tab hitam" width="100%">
 </p>
 
-Lower third tampil sebagai frame metal `1500×300px` di tengah bawah: shell hitam, bevel silver, dua panel putih glossy untuk Tim A (kiri) dan Tim B (kanan), emblem padel di tengah, kicker opsional di atas bar. Nama Tim A/B diambil otomatis dari match; dialog konsol bisa mengisi override kiri/kanan. Frame + emblem adalah aset transparan `assets/lowerthird.svg` (disajikan sebagai `/assets/lowerthird.svg?v=<hash>`), teksnya HTML di atasnya. Bisa diambil sebagai source terpisah (`/<slug>/lowerthird`) atau ikut di halaman scorebug (`/<slug>`); gunakan `?lt=0` untuk scorebug saja.
+Lower third tampil sebagai frame metal `1500×300px` di tengah bawah: shell hitam, bevel silver, dua panel putih glossy; **nama Tim A (kiri) dan Tim B (kanan) rata tengah**, auto-fit sampai 48px; **logo brand global** di plate tengah (fallback `PS`); **kicker tab hitam** Barlow 800 di atas bar. Nama diambil otomatis dari match; dialog konsol bisa mengisi override kiri/kanan. Masuk dengan reveal center-out + kilau metal + nama meluncur/blur-to-focus; keluar menutup ke tengah. Frame + plate logo adalah aset transparan `assets/lowerthird.svg` (disajikan sebagai `/assets/lowerthird.svg?v=<hash>`), teks/logo dinamis di atasnya. Bisa diambil sebagai source terpisah (`/<slug>/lowerthird`) atau ikut di halaman scorebug (`/<slug>`); gunakan `?lt=0` untuk scorebug saja.
 
 <p align="center">
   <img src="docs/screenshots/controller-lt.png" alt="Dialog lower third di konsol: preset Match/Kosongkan, field label atas/Tim A kiri/Tim B kanan, status, dan tombol tampilkan/sembunyikan" width="100%">
@@ -369,13 +369,13 @@ Contoh state:
 
 ## Brand & logo
 
-- Logo global untuk scorebug di semua lapangan, diunggah dari dialog **Server** di master. Logo tidak dipakai di lower third.
+- Logo global untuk scorebug dan plate tengah lower third di semua lapangan, diunggah dari dialog **Server** di master.
 - Format: PNG, JPEG, atau SVG (disanitasi: `<script>`, event handler `on*=`, dan `javascript:` ditolak).
 - Batas ukuran: **200KB**. Magic bytes PNG/JPEG diverifikasi; file palsu ditolak dan logo lama tetap dipakai.
 - Ditulis atomik ke `data/brand.<png|jpg|svg>`; hash = 8 hex pertama SHA-256.
 - Overlay hanya menerima `{ logoUrl, handle }`; byte gambar tidak pernah masuk payload polling.
 - URL `/brand/logo?v=<hash>` memakai `Cache-Control: public, max-age=31536000, immutable`; `v` yang tidak cocok → `404`.
-- Tanpa logo, blok kiri memakai fallback blok hitam dengan inisial `PS`, jadi scorebug tidak pernah rusak. Lower third tidak memakai logo brand; emblem padel adalah ikon generik.
+- Tanpa logo, blok kiri memakai fallback blok hitam dengan inisial `PS`, jadi scorebug tidak pernah rusak. Lower third memakai logo brand yang sama di plate tengah; bila kosong, fallback `PS`.
 - Handle: trim, maksimal 40 karakter, karakter kontrol dibuang; kosong = watermark disembunyikan.
 
 Upload via API:
@@ -406,7 +406,7 @@ curl -s -X DELETE localhost:3000/api/brand/logo
 6. Jangan tutup source saat tidak terlihat: overlay butuh polling tetap jalan.
 7. Jangan memakai dua mode sekaligus untuk lapangan yang sama, karena lower third akan tampil dua kali.
 
-Lower third memakai aset SVG transparan `assets/lowerthird.svg` (frame + emblem), jadi tidak ada kotak hitam di vMix/OBS.
+Lower third memakai aset SVG transparan `assets/lowerthird.svg` (frame + plate logo), jadi tidak ada kotak hitam di vMix/OBS.
 
 Query flag opsional:
 
@@ -437,11 +437,11 @@ Sistem visual terdokumentasi lengkap di [`DESIGN.md`](DESIGN.md) dan sidecar mes
 
 - **Konsol** — matte gelap (`#0E0C0A`), tinta bone (`#EFE9DA`), hairline, radius 2px, angka tabular.
 - **Scorebug** — bar putih `#FFFFFF` 96px, teks `#0B0B0B`, sel angka hitam `#0B0B0B` dengan angka putih, hairline `#E8E8E8`, bayangan `0 4px 14px rgba(0,0,0,.20)`.
-- **Lower third** — frame metal `1500×300px` di tengah bawah: shell hitam, bevel silver, panel putih glossy, emblem padel; Tim A kiri/Tim B kanan; ini satu-satunya objek metalik (console/scorebug tetap flat).
-- **Emblem** — racket padel + bola kuning-hijau sebagai aksen; bukan logo brand; tidak dipakai di tempat lain.
+- **Lower third** — frame metal `1500×300px` di tengah bawah: shell hitam, bevel silver, panel putih glossy, logo brand di plate tengah; nama Tim A/Tim B rata tengah; ini satu-satunya objek metalik (console/scorebug tetap flat).
+- **Logo brand** — logo global yang sama dengan scorebug, tampil di plate tengah lower third; fallback `PS`. Kicker memakai tab hitam + Barlow 800.
 - **Serve** — satu-satunya pemakaian pink `#FF2E93`; status LIVE/HIDDEN memakai ink/paper, bukan warna.
 - **Tipografi** — Barlow (nama/UI) + Spline Sans Mono (semua angka dan label). Self-host, offline.
-- **Gerak** — scorebug fade 180/160ms; lower third rise 10px + fade 220/160ms; press 1px.
+- **Gerak** — scorebug fade 180/160ms; lower third center-out clip reveal + shine sweep + nama meluncur/blur + logo pop; keluar menutup ke tengah; press 1px.
 
 ---
 
@@ -505,7 +505,7 @@ Screenshot bukti ada di [`.impeccable/review/`](.impeccable/review).
 ├── controller.html           # Konsol operator (inline CSS/JS)
 ├── overlay.html              # Scorebug + lower third transparan (inline CSS/JS)
 ├── lowerthird.html           # Lower third saja (inline CSS/JS)
-├── assets/lowerthird.svg     # Frame metal + emblem padel (transparan)
+├── assets/lowerthird.svg     # Frame metal + plate logo (transparan)
 ├── data/matches.json         # State runtime (dibuat saat boot; di-.gitignore)
 ├── data/brand.<ext>          # Logo global (runtime)
 ├── fonts/                    # Barlow + Spline Sans Mono (self-host, OFL)

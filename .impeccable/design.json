@@ -243,36 +243,6 @@
           "#62686F",
           "#858C94"
         ]
-      },
-      "ball-yellow": {
-        "role": "tertiary",
-        "displayName": "Padel Ball Yellow",
-        "canonical": "#D8E64A",
-        "tonalRamp": [
-          "#39400D",
-          "#586315",
-          "#78871C",
-          "#99AC25",
-          "#B8CD2F",
-          "#D8E64A",
-          "#E6EF88",
-          "#F4F8C4"
-        ]
-      },
-      "ball-deep": {
-        "role": "tertiary",
-        "displayName": "Padel Ball Deep",
-        "canonical": "#A9BF2A",
-        "tonalRamp": [
-          "#303A08",
-          "#4E5D0E",
-          "#6D8014",
-          "#8CA31C",
-          "#A9BF2A",
-          "#C4D64C",
-          "#DCE87C",
-          "#F0F5BC"
-        ]
       }
     },
     "typographyMeta": {
@@ -294,15 +264,15 @@
       },
       "lowerThirdKicker": {
         "displayName": "Lower Third Kicker",
-        "purpose": "Optional round/venue line above the metal bar."
+        "purpose": "The round/venue tab above the metal bar; Barlow 800 to match the names."
       },
       "lowerThirdTitle": {
         "displayName": "Lower Third Name",
-        "purpose": "Team names in the metal wings; auto-shrinks."
+        "purpose": "Team names in the metal wings; centered and auto-fit to 48px."
       },
       "lowerThirdSubtitle": {
         "displayName": "Lower Third Right Name",
-        "purpose": "Right-wing team name or override; auto-shrinks."
+        "purpose": "Right-wing team name or override; centered and auto-fit to 48px."
       },
       "scorebugName": {
         "displayName": "Scorebug Name",
@@ -311,10 +281,6 @@
       "scorebugNumber": {
         "displayName": "Scorebug Number",
         "purpose": "Game and point numerals in the on-air black cells."
-      },
-      "lowerThirdLabel": {
-        "displayName": "Lower Third Label",
-        "purpose": "Static TIM A/TIM B labels inside the metal wings."
       }
     },
     "shadows": [
@@ -439,9 +405,9 @@
       "name": "Lower Third",
       "kind": "custom",
       "refersTo": "lower-third",
-      "description": "The metal matchup lower third: 1500×300 frame, Tim A left, Tim B right, padel emblem, optional kicker, no brand logo.",
-      "html": "<div class='ds-lt'><img class='ds-lt-frame' src='/assets/lowerthird.svg' alt=''><div class='ds-lt-kicker'>PEREMPAT FINAL</div><div class='ds-lt-wing left'><span class='ds-lt-label'>Tim A</span><span class='ds-lt-name'>BURHAN / KURNIA</span></div><div class='ds-lt-wing right'><span class='ds-lt-label'>Tim B</span><span class='ds-lt-name'>JAMIL / SAIFUL</span></div></div>",
-      "css": ".ds-lt { position: relative; width: 1500px; height: 300px; font-family: 'Barlow', -apple-system, sans-serif; color: #0B0B0C; } .ds-lt-frame { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; filter: drop-shadow(0 16px 28px rgba(0,0,0,.5)); } .ds-lt-kicker { position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%); font-family: 'Spline Sans Mono', ui-monospace, monospace; font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #FFFFFF; white-space: nowrap; text-shadow: 0 1px 4px rgba(0,0,0,.65), 0 0 12px rgba(0,0,0,.35); } .ds-lt-wing { position: absolute; top: 36%; height: 30%; display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; } .ds-lt-wing.left { left: 11%; width: 31%; align-items: flex-start; text-align: left; } .ds-lt-wing.right { right: 11%; width: 31%; align-items: flex-end; text-align: right; } .ds-lt-label { font-family: 'Spline Sans Mono', ui-monospace, monospace; font-size: 10px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: rgba(11,11,11,.62); } .ds-lt-name { max-width: 100%; white-space: nowrap; overflow: hidden; font-size: 36px; font-weight: 800; line-height: 1; letter-spacing: -.02em; }"
+      "description": "The metal matchup lower third: 1500×300 frame, brand logo plate, Team A left, Team B right (centered, auto-fit), black kicker tab, no labels.",
+      "html": "<div class='ds-lt'><img class='ds-lt-frame' src='/assets/lowerthird.svg' alt=''><div class='ds-lt-kicker'>PEREMPAT FINAL</div><div class='ds-lt-wing left'><span class='ds-lt-name'>BURHAN / KURNIA</span></div><div class='ds-lt-wing right'><span class='ds-lt-name'>JAMIL / SAIFUL</span></div><div class='ds-lt-logo'><div class='ds-lt-logo-fallback'>PS</div></div></div>",
+      "css": ".ds-lt { position: relative; width: 1500px; height: 300px; font-family: 'Barlow', -apple-system, sans-serif; color: #0B0B0B; } .ds-lt-frame { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; filter: drop-shadow(0 16px 28px rgba(0,0,0,.5)); } .ds-lt-kicker { position: absolute; left: 50%; bottom: calc(100% + 12px); transform: translateX(-50%); display: inline-flex; align-items: center; justify-content: center; padding: 7px 16px; border-radius: 2px; background: #0B0B0B; color: #FFFFFF; font-size: 18px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,.35); } .ds-lt-wing { position: absolute; top: 34.7%; height: 30.6%; display: flex; align-items: center; justify-content: center; text-align: center; } .ds-lt-wing.left { left: 11%; width: 31%; } .ds-lt-wing.right { right: 11%; width: 31%; } .ds-lt-name { max-width: 100%; white-space: nowrap; overflow: hidden; font-size: 48px; font-weight: 800; line-height: 1; letter-spacing: -.02em; } .ds-lt-logo { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; transform: translate(-50%,-50%); display: grid; place-items: center; } .ds-lt-logo-fallback { width: 100%; height: 100%; display: grid; place-items: center; background: #0B0B0B; color: #FFFFFF; border-radius: 6px; font-family: 'Barlow', sans-serif; font-weight: 800; font-size: 34px; letter-spacing: .04em; }"
     }
   ],
   "narrative": {
@@ -452,7 +418,7 @@
       "Paper-on-ink score cells that repeat from the master lane to the operator console to the on-air bug.",
       "Barlow for names and voice; Spline Sans Mono for every number, label, and status.",
       "Pink used once, only for the serve indicator; red only for errors and destructive actions.",
-      "The scorebug is the light object; the lower third is the system's only metal insert, with a generic padel emblem and two team-name wings."
+      "The scorebug is the light object; the lower third is the system's only metal insert, with the global brand logo on a plate and two centered team-name wings."
     ],
     "rules": [
       {
@@ -487,7 +453,7 @@
       },
       {
         "name": "The Metal Lower Third Rule",
-        "body": "Metal, gradients, bevels, and the padel emblem exist only inside the lower third. The console and scorebug remain flat, matte, and paper-on-ink; never carry the metal material onto them.",
+        "body": "Metal, gradients, bevels, and the brand logo plate exist only inside the lower third. The console and scorebug remain flat, matte, and paper-on-ink; never carry the metal material onto them.",
         "section": "elevation"
       }
     ],
@@ -499,10 +465,11 @@
       "Do use a two-pixel radius and one hairline border everywhere.",
       "Do keep the console flat and let tone carry depth.",
       "Do keep the scorebug at 48,48, 96px tall, 320–980px wide, with names that shrink rather than truncate and a width measured to the longest name.",
-      "Do keep the lower third as the one metal insert: 1500×300px centered, Tim A left / Tim B right, a generic padel emblem, no brand logo.",
+      "Do keep the lower third as the one metal insert: 1500×300px centered, Team A left / Team B right with names centered and auto-fit, the global brand logo in the center plate, and a black kicker tab.",
       "Do keep lower-third visibility and content out of score undo; they are presentation state.",
       "Do let the scorebug width follow the longest name; scores stay aligned.",
-      "Do keep the lower third centered at the bottom with its metal frame and padel emblem."
+      "Do keep the lower third centered at the bottom with its metal frame and the global brand logo plate.",
+      "Do center the two team names in their white wings and auto-fit them up to 48px."
     ],
     "donts": [
       "Don't add gradients, glass, blur, or glow to console surfaces.",
@@ -514,7 +481,7 @@
       "Don't round beyond two pixels or turn status dots into pills.",
       "Don't truncate on-air names or lower-third text with an ellipsis.",
       "Don't show a lower third with no team names and no overrides; the bar needs content.",
-      "Don't put the brand logo in the lower third, or carry its metal material onto the console/scorebug.",
+      "Don't put a generic padel emblem in the lower third; the center plate carries the global brand logo.",
       "Don't carry the lower third's metal or gradients onto the console/scorebug."
     ]
   }

@@ -28,49 +28,117 @@
     position: absolute; left: 50%; bottom: 64px;
     width: 1500px; height: 300px; margin-left: -750px;
   }
+
   .lt {
     position: absolute; inset: 0;
-    opacity: 0; visibility: hidden; transform: translateY(10px);
-    transition: opacity 160ms ease, transform 160ms ease, visibility 0s linear 160ms;
+    opacity: 0; visibility: hidden; transform: scale(.985);
+    transition: opacity 180ms ease, transform 180ms ease, visibility 0s linear 260ms;
+    will-change: opacity, transform;
   }
   .lt.on {
-    opacity: 1; visibility: visible; transform: translateY(0);
-    transition: opacity 220ms cubic-bezier(.22, 1, .36, 1), transform 220ms cubic-bezier(.22, 1, .36, 1);
+    opacity: 1; visibility: visible; transform: scale(1);
+    transition: opacity 180ms ease, transform 180ms ease;
   }
+
+  /* The metal bar opens from its center. */
+  .lt-bar {
+    position: absolute; inset: 0;
+    clip-path: inset(0 49% 0 49% round 2px);
+    transition: clip-path 260ms ease-in;
+    will-change: clip-path;
+  }
+  .lt.on .lt-bar {
+    clip-path: inset(0 0 0 0 round 2px);
+    transition: clip-path 460ms cubic-bezier(.16, 1, .3, 1);
+  }
+
   .lt-frame {
     position: absolute; inset: 0; width: 100%; height: 100%;
     display: block; pointer-events: none;
     filter: drop-shadow(0 16px 28px rgba(0, 0, 0, .5));
   }
 
+  /* A specular sweep, masked to the metal silhouette. */
+  .lt-shine {
+    position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    opacity: 0; transform: translateX(-130%);
+    background: linear-gradient(105deg,
+      rgba(255, 255, 255, 0) 36%,
+      rgba(255, 255, 255, 0) 42%,
+      rgba(255, 255, 255, .55) 50%,
+      rgba(255, 255, 255, 0) 58%,
+      rgba(255, 255, 255, 0) 64%);
+    -webkit-mask-image: url("/assets/lowerthird.svg?v=135715db");
+    mask-image: url("/assets/lowerthird.svg?v=135715db");
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
+  .lt.on .lt-shine {
+    opacity: 1;
+    transform: translateX(130%);
+    transition: transform 760ms cubic-bezier(.2, .8, .2, 1) 220ms, opacity 120ms ease 200ms;
+  }
+
   .lt-kicker {
-    position: absolute; left: 50%; bottom: calc(100% + 10px);
-    transform: translateX(-50%);
-    font-family: "Spline Sans Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 12px; font-weight: 600; letter-spacing: .16em;
-    text-transform: uppercase; color: #FFFFFF; white-space: nowrap;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, .65), 0 0 12px rgba(0, 0, 0, .35);
+    position: absolute; left: 50%; bottom: calc(100% + 12px);
+    transform: translateX(-50%) translateY(-8px);
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 7px 16px; border-radius: 2px;
+    background: #0B0B0B; color: #FFFFFF;
+    font-family: "Barlow", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    font-size: 18px; font-weight: 800; letter-spacing: .03em;
+    text-transform: uppercase; white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .35);
+    opacity: 0;
+    transition: opacity 160ms ease, transform 160ms ease;
   }
   .lt-kicker:empty { display: none; }
+  .lt.on .lt-kicker {
+    opacity: 1; transform: translateX(-50%) translateY(0);
+    transition: opacity 320ms ease 200ms, transform 320ms cubic-bezier(.16, 1, .3, 1) 200ms;
+  }
 
   .lt-wing {
-    position: absolute; top: 36%; height: 30%;
-    display: flex; flex-direction: column; justify-content: center;
-    gap: 4px; min-width: 0;
+    position: absolute; top: 34.7%; height: 30.6%;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; min-width: 0; z-index: 2;
+    opacity: 0; filter: blur(6px);
+    transition: opacity 200ms ease-in, transform 200ms ease-in, filter 200ms ease-in;
   }
-  .lt-wing.left { left: 11%; width: 31%; align-items: flex-start; text-align: left; }
-  .lt-wing.right { right: 11%; width: 31%; align-items: flex-end; text-align: right; }
+  .lt-wing.left { left: 11%; width: 31%; transform: translateX(-20px); }
+  .lt-wing.right { right: 11%; width: 31%; transform: translateX(20px); }
+  .lt.on .lt-wing {
+    opacity: 1; filter: blur(0); transform: translateX(0);
+    transition: opacity 360ms ease 140ms, transform 360ms cubic-bezier(.16, 1, .3, 1) 140ms, filter 360ms ease 140ms;
+  }
 
-  .lt-label {
-    font-family: "Spline Sans Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 10px; font-weight: 600; letter-spacing: .16em;
-    text-transform: uppercase; color: rgba(11, 11, 11, .62);
-  }
   .lt-name {
     max-width: 100%; white-space: nowrap; overflow: hidden;
     font-family: "Barlow", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
-    font-size: 36px; font-weight: 800; line-height: 1;
+    font-size: 48px; font-weight: 800; line-height: 1;
     letter-spacing: -.02em; color: #0B0B0B;
+  }
+
+  .lt-logo {
+    position: absolute; left: 50%; top: 50%;
+    width: 120px; height: 120px;
+    display: grid; place-items: center; z-index: 3;
+    opacity: 0; transform: translate(-50%, -50%) scale(.78) rotate(-3deg);
+    transition: opacity 200ms ease-in, transform 220ms ease-in;
+  }
+  .lt.on .lt-logo {
+    opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0);
+    transition: opacity 380ms ease 80ms, transform 380ms cubic-bezier(.16, 1, .3, 1) 80ms;
+  }
+  .lt-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .lt-logo-fallback {
+    width: 100%; height: 100%; display: grid; place-items: center;
+    background: #0B0B0B; color: #FFFFFF;
+    border-radius: 6px;
+    font-family: "Barlow", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    font-weight: 800; font-size: 34px; letter-spacing: .04em;
   }
 
   .gone {
@@ -90,32 +158,31 @@
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition-duration: .001ms !important; transition-delay: 0s !important; }
+    .lt-shine { display: none; }
   }
 </style>
 </head>
 <body>
 <!--
 DIRECTION CONTRACT
-THESIS: A broadcast-metal matchup lower third — a glossy padel frame with two white name wings and a central racket/ball emblem, not a flat text bar.
-OWN-WORLD: Black shell, silver bevel, white glossy panels, 3px ink rule, Barlow names + Spline Sans Mono labels, a yellow-green ball as the only emblem accent.
-STORY: A viewer reads Team A versus Team B from one centered lower-third object; the operator can override names or clear back to the match.
-FIRST VIEWPORT: A 1500×300 frame centered at the bottom; Team A left, Team B right, padel emblem in the middle.
-FORM: The established broadcast world, extended with a single metal insert; console and scorebug stay matte.
+THESIS: A broadcast-metal matchup lower third — a glossy frame with two centered team names, a brand-logo plate, and a black kicker tab.
+OWN-WORLD: Black shell, silver bevel, white glossy wings, a 48px Barlow name in each wing, the global brand logo on a white plate, a black kicker tab, and one specular sweep.
+STORY: A viewer reads Team A versus Team B and the round from one centered lower-third object; the operator can override names or clear back to the match.
+FIRST VIEWPORT: A 1500×300 frame centered at the bottom; Team A left, Team B right, brand logo center, kicker above.
+FORM: The established broadcast world, extended with one metal insert; console and scorebug stay matte.
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance.
 -->
 
 <div class="stage">
   <div class="lt-anchor">
     <div class="lt" id="lt" aria-live="polite">
-      <img class="lt-frame" src="/assets/lowerthird.svg?v=2a86b034" alt="">
       <div class="lt-kicker" id="ltKicker"></div>
-      <div class="lt-wing left">
-        <div class="lt-label">Tim A</div>
-        <div class="lt-name" id="ltNameA"></div>
-      </div>
-      <div class="lt-wing right">
-        <div class="lt-label">Tim B</div>
-        <div class="lt-name" id="ltNameB"></div>
+      <div class="lt-bar">
+        <img class="lt-frame" src="/assets/lowerthird.svg?v=135715db" alt="">
+        <div class="lt-shine" aria-hidden="true"></div>
+        <div class="lt-wing left"><div class="lt-name" id="ltNameA"></div></div>
+        <div class="lt-wing right"><div class="lt-name" id="ltNameB"></div></div>
+        <div class="lt-logo" id="ltLogo"><div class="lt-logo-fallback" id="ltLogoFallback">PS</div></div>
       </div>
     </div>
   </div>
@@ -145,6 +212,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
   var lastRev = null;
   var MATCH = null;
+  var BRAND = null;
   var polling = false;
   var pending = false;
 
@@ -153,18 +221,43 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   var kickerEl = $('ltKicker');
   var nameAEl = $('ltNameA');
   var nameBEl = $('ltNameB');
+  var logoEl = $('ltLogo');
+  var logoFallback = $('ltLogoFallback');
+  var logoImg = null;
 
   function teamName(i) {
     var t = MATCH && MATCH.teams && MATCH.teams[i];
     return t && t.name ? t.name : '';
   }
 
-  function fit(el, base, min) {
-    el.style.fontSize = base + 'px';
-    var size = base;
-    while (el.scrollWidth > el.clientWidth + 1 && size > min) {
+  function fit(el) {
+    el.style.fontSize = '48px';
+    var size = 48;
+    while (el.scrollWidth > el.clientWidth + 1 && size > 18) {
       size -= 1;
       el.style.fontSize = size + 'px';
+    }
+  }
+
+  function setLogo(url) {
+    if (url) {
+      if (!logoImg) {
+        logoImg = document.createElement('img');
+        logoImg.alt = '';
+        logoEl.insertBefore(logoImg, logoEl.firstChild);
+      }
+      if (logoImg.getAttribute('data-src') !== url) {
+        logoImg.setAttribute('data-src', url);
+        logoImg.src = url;
+      }
+      logoImg.style.display = 'block';
+      logoFallback.style.display = 'none';
+    } else {
+      if (logoImg && logoImg.parentNode) {
+        logoImg.parentNode.removeChild(logoImg);
+        logoImg = null;
+      }
+      logoFallback.style.display = 'grid';
     }
   }
 
@@ -184,10 +277,11 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     kickerEl.textContent = kicker;
     nameAEl.textContent = left;
     nameBEl.textContent = right;
+    setLogo(BRAND && BRAND.logoUrl);
     ltEl.classList.add('on');
 
-    fit(nameAEl, 36, 18);
-    fit(nameBEl, 36, 18);
+    fit(nameAEl);
+    fit(nameBEl);
   }
 
   function poll(force) {
@@ -216,6 +310,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
         if (j.unchanged) return;
         lastRev = j.rev;
         MATCH = j.match;
+        BRAND = j.brand || { handle: '' };
         $('gone').classList.remove('on');
         render();
       })
@@ -240,9 +335,8 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   function boot() {
     if (document.fonts && document.fonts.load) {
       Promise.all([
-        document.fonts.load('800 36px "Barlow"'),
-        document.fonts.load('600 10px "Spline Sans Mono"'),
-        document.fonts.load('600 12px "Spline Sans Mono"')
+        document.fonts.load('800 48px "Barlow"'),
+        document.fonts.load('800 18px "Barlow"')
       ]).catch(function () { /* fallback */ }).then(startPolling);
     } else {
       startPolling();
