@@ -1,0 +1,229 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T08:45:00.000Z",
+  "title": "Design System: Padel Scorebug System",
+  "extensions": {
+    "colorMeta": {
+      "sleeve": {
+        "role": "neutral",
+        "displayName": "Sleeve Black",
+        "canonical": "#0E0C0A",
+        "tonalRamp": ["#080706", "#0E0C0A", "#18140F", "#241E17", "#332B21", "#463C2F", "#5F5344", "#80725F"]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel Brown-Black",
+        "canonical": "#15120E",
+        "tonalRamp": ["#0B0907", "#15120E", "#201A14", "#2C241B", "#3B3125", "#4E4232", "#675A47", "#857660"]
+      },
+      "ink": {
+        "role": "primary",
+        "displayName": "Bone Ink",
+        "canonical": "#EFE9DA",
+        "tonalRamp": ["#3A3529", "#5A5342", "#7C735E", "#9C927B", "#BCB29A", "#D6CDB8", "#E7E0D0", "#F6F2E7"]
+      },
+      "ink-dim": {
+        "role": "neutral",
+        "displayName": "Smoked Bone",
+        "canonical": "#B9B1A2",
+        "tonalRamp": ["#2E2A23", "#4A4439", "#655D4F", "#817767", "#9C927F", "#B9B1A2", "#D2CBBE", "#EDE8DE"]
+      },
+      "mute": {
+        "role": "neutral",
+        "displayName": "Ash Label",
+        "canonical": "#8A8274",
+        "tonalRamp": ["#23201B", "#39342C", "#4F483D", "#655D50", "#7A7163", "#8A8274", "#A79E8E", "#C7C0B2"]
+      },
+      "serve-pink": {
+        "role": "secondary",
+        "displayName": "Serve Pink",
+        "canonical": "#FF2E93",
+        "tonalRamp": ["#3A0822", "#5C0E36", "#7F144B", "#A31B60", "#C72276", "#E62C8C", "#F25FA8", "#FB9BC9"]
+      },
+      "signal-red": {
+        "role": "tertiary",
+        "displayName": "Signal Red",
+        "canonical": "#FF6B5E",
+        "tonalRamp": ["#3E0E0A", "#641812", "#8A241C", "#B03228", "#D24236", "#E85A4E", "#F4867C", "#FBB8B2"]
+      },
+      "bug-white": {
+        "role": "neutral",
+        "displayName": "Bug White",
+        "canonical": "#FFFFFF",
+        "tonalRamp": ["#4A4A4A", "#6E6E6E", "#949494", "#B8B8B8", "#D6D6D6", "#E9E9E9", "#F5F5F5", "#FFFFFF"]
+      },
+      "bug-black": {
+        "role": "neutral",
+        "displayName": "Bug Black",
+        "canonical": "#0B0B0B",
+        "tonalRamp": ["#000000", "#0B0B0B", "#1A1A1A", "#2E2E2E", "#474747", "#6B6B6B", "#9A9A9A", "#C9C9C9"]
+      },
+      "bug-line": {
+        "role": "neutral",
+        "displayName": "Bug Hairline",
+        "canonical": "#E8E8E8",
+        "tonalRamp": ["#4B4B4B", "#6F6F6F", "#949494", "#B8B8B8", "#D2D2D2", "#E0E0E0", "#ECECEC", "#F7F7F7"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Team names, wordmark, and large headings; shrinks rather than truncates on air."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Inputs, prose, hints, and dialog copy."
+      },
+      "label": {
+        "displayName": "Label / Mono",
+        "purpose": "Buttons, tools, badges, table headers, status, and all machine data."
+      },
+      "score": {
+        "displayName": "Score",
+        "purpose": "Game, point, set, and tie-break numerals; tabular in every context."
+      }
+    },
+    "shadows": [
+      {
+        "name": "bug-cast",
+        "value": "0 6px 18px rgba(0,0,0,0.22)",
+        "purpose": "Separates the white scorebug from bright video; optional via ?shadow=0."
+      },
+      {
+        "name": "dialog-cast",
+        "value": "0 30px 70px rgba(0,0,0,0.62)",
+        "purpose": "Modal sheets above the console."
+      },
+      {
+        "name": "toast-cast",
+        "value": "0 12px 30px rgba(0,0,0,0.45)",
+        "purpose": "Confirmation toast."
+      }
+    ],
+    "motion": [
+      {
+        "name": "fade-fast",
+        "value": "140ms ease",
+        "purpose": "Default hover and state transition."
+      },
+      {
+        "name": "toast-in",
+        "value": "180ms ease-out",
+        "purpose": "Toast arrival."
+      },
+      {
+        "name": "press",
+        "value": "60ms ease",
+        "purpose": "One-pixel press nudge on buttons and keys."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "520px" },
+      { "name": "md", "value": "620px" },
+      { "name": "lg", "value": "760px" },
+      { "name": "xl", "value": "900px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Bone Ink fill with a black mono label; the single strong action on a surface.",
+      "html": "<button class='ds-btn-primary'>+ Match baru</button>",
+      "css": ".ds-btn-primary { appearance: none; cursor: pointer; border: 1px solid #EFE9DA; background: #EFE9DA; color: #0B0B0B; border-radius: 2px; padding: 10px 14px; font-family: 'Spline Sans Mono', ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; transition: background 140ms ease, border-color 140ms ease, transform 60ms ease; } .ds-btn-primary:hover { background: #FFFFFF; border-color: #FFFFFF; } .ds-btn-primary:focus-visible { outline: 2px solid #EFE9DA; outline-offset: 2px; } .ds-btn-primary:active { transform: translateY(1px); }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Hairline outline with an ink mono label; secondary actions and tools.",
+      "html": "<button class='ds-btn-ghost'>Server</button>",
+      "css": ".ds-btn-ghost { appearance: none; cursor: pointer; border: 1px solid rgba(239,233,218,.14); background: transparent; color: #EFE9DA; border-radius: 2px; padding: 10px 13px; font-family: 'Spline Sans Mono', ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; transition: background 140ms ease, border-color 140ms ease, transform 60ms ease; } .ds-btn-ghost:hover { border-color: rgba(239,233,218,.34); background: rgba(239,233,218,.05); } .ds-btn-ghost:focus-visible { outline: 2px solid #EFE9DA; outline-offset: 2px; } .ds-btn-ghost:active { transform: translateY(1px); }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Signal red label on a transparent field for delete, stop, and reset.",
+      "html": "<button class='ds-btn-danger'>Hapus</button>",
+      "css": ".ds-btn-danger { appearance: none; cursor: pointer; border: 1px solid rgba(239,233,218,.14); background: transparent; color: #FF6B5E; border-radius: 2px; padding: 10px 13px; font-family: 'Spline Sans Mono', ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; transition: background 140ms ease, border-color 140ms ease; } .ds-btn-danger:hover { border-color: rgba(255,107,94,.45); background: rgba(255,107,94,.08); } .ds-btn-danger:focus-visible { outline: 2px solid #EFE9DA; outline-offset: 2px; }"
+    },
+    {
+      "name": "Keypad Key",
+      "kind": "custom",
+      "refersTo": "keypad-key",
+      "description": "A large operator scoring key; transparent at rest, bone-filled when active.",
+      "html": "<button class='ds-key is-active'>30</button>",
+      "css": ".ds-key { appearance: none; cursor: pointer; min-height: 62px; width: 100%; border: 1px solid rgba(239,233,218,.14); background: transparent; color: #EFE9DA; border-radius: 2px; font-family: 'Spline Sans Mono', ui-monospace, Menlo, monospace; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; transition: background 120ms ease, color 120ms ease, border-color 120ms ease, transform 60ms ease; } .ds-key:hover { border-color: rgba(239,233,218,.4); background: rgba(239,233,218,.05); } .ds-key:focus-visible { outline: 2px solid #EFE9DA; outline-offset: 2px; } .ds-key:active { transform: translateY(1px); } .ds-key.is-active { background: #EFE9DA; color: #0B0B0B; border-color: #EFE9DA; }"
+    },
+    {
+      "name": "Live Badge",
+      "kind": "chip",
+      "refersTo": "live-badge",
+      "description": "The neutral LIVE marker; a bone pill with black mono text. HIDDEN is a muted outline.",
+      "html": "<span class='ds-live'>LIVE</span>",
+      "css": ".ds-live { display: inline-flex; align-items: center; border: 1px solid #EFE9DA; background: #EFE9DA; color: #0B0B0B; border-radius: 2px; padding: 4px 7px; font-family: 'Spline Sans Mono', ui-monospace, Menlo, monospace; font-size: 9px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }"
+    },
+    {
+      "name": "Score Cell",
+      "kind": "custom",
+      "refersTo": "score-cell",
+      "description": "The paper-on-ink readout used in the master lane; the scorebug cell in miniature.",
+      "html": "<span class='ds-score-cell'>3</span>",
+      "css": ".ds-score-cell { display: inline-grid; place-items: center; height: 30px; min-width: 32px; padding: 0 7px; border-radius: 2px; background: #EFE9DA; color: #0B0B0B; font-family: 'Spline Sans Mono', ui-monospace, Menlo, monospace; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Scorebug Bar",
+      "kind": "custom",
+      "refersTo": "bug-number-cell",
+      "description": "The on-air object: white bar, logo plate, two full names, and black game/point cells.",
+      "html": "<div class='ds-bug'><div class='ds-bug-logo'>PS</div><div class='ds-bug-names'><div class='ds-bug-name is-serving'>IZRA A./YUMAIRA S.</div><div class='ds-bug-name'>ARYO J./RIZKI M.</div></div><div class='ds-bug-nums'><span>3</span><span>30</span><span>2</span><span>15</span></div></div>",
+      "css": ".ds-bug { display: grid; grid-template-columns: 120px minmax(0,1fr) 74px 104px; grid-template-rows: 60px 60px; height: 120px; width: 780px; background: #FFFFFF; border-radius: 2px; overflow: hidden; box-shadow: 0 6px 18px rgba(0,0,0,.22); font-family: 'Barlow', -apple-system, sans-serif; color: #0B0B0B; } .ds-bug-logo { grid-row: 1 / 3; display: grid; place-items: center; border-right: 1px solid #E8E8E8; } .ds-bug-logo::before { content: 'PS'; display: grid; place-items: center; width: 92px; height: 92px; background: #0B0B0B; color: #FFFFFF; font-weight: 800; font-size: 34px; } .ds-bug-names { grid-column: 2; display: grid; grid-template-rows: 60px 60px; } .ds-bug-name { display: flex; align-items: center; padding: 0 22px; font-size: 28px; font-weight: 700; letter-spacing: -.015em; white-space: nowrap; overflow: hidden; } .ds-bug-name:first-child { border-bottom: 1px solid #E8E8E8; } .ds-bug-name.is-serving::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #FF2E93; margin-right: 9px; flex: none; } .ds-bug-nums { grid-column: 3 / 5; display: grid; grid-template-columns: 74px 104px; grid-template-rows: 60px 60px; } .ds-bug-nums span { display: grid; place-items: center; background: #0B0B0B; color: #FFFFFF; font-family: 'Spline Sans Mono', ui-monospace, monospace; font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums; border-left: 1px solid #E8E8E8; } .ds-bug-nums span:nth-child(1), .ds-bug-nums span:nth-child(2) { border-bottom: 1px solid #E8E8E8; }"
+    },
+    {
+      "name": "Team Card",
+      "kind": "card",
+      "refersTo": "keypad-key",
+      "description": "The operator's two-up court card: name, giant paper point block, game/set sub-cells, keypad, Game/Set.",
+      "html": "<section class='ds-card'><div class='ds-card-tag'>TIM A</div><div class='ds-card-name'>IZRA A./YUMAIRA S.</div><div class='ds-card-score'><div class='ds-card-point'>30</div><div class='ds-card-sub'><div><span>GAME</span><b>3</b></div><div><span>SET</span><b>1</b></div></div></div></section>",
+      "css": ".ds-card { border: 1px solid rgba(239,233,218,.14); background: #15120E; border-radius: 2px; padding: 18px; color: #EFE9DA; font-family: 'Barlow', -apple-system, sans-serif; } .ds-card-tag { font-family: 'Spline Sans Mono', ui-monospace, monospace; font-size: 9px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #8A8274; } .ds-card-name { margin-top: 14px; font-size: 30px; font-weight: 800; letter-spacing: -.025em; } .ds-card-score { display: flex; gap: 10px; margin-top: 14px; } .ds-card-point { flex: 1; min-height: 132px; display: grid; place-items: center; background: #EFE9DA; color: #0B0B0B; border-radius: 2px; font-family: 'Spline Sans Mono', ui-monospace, monospace; font-size: 96px; font-weight: 800; letter-spacing: -.04em; } .ds-card-sub { width: 116px; display: grid; gap: 10px; } .ds-card-sub > div { border: 1px solid rgba(239,233,218,.14); border-radius: 2px; padding: 10px 12px; } .ds-card-sub span { display: block; font-family: 'Spline Sans Mono', ui-monospace, monospace; font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: #8A8274; } .ds-card-sub b { display: block; font-family: 'Spline Sans Mono', ui-monospace, monospace; font-size: 26px; font-weight: 700; color: #EFE9DA; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Broadcast Gallery",
+    "overview": "The system is a gallery of live courts under the eye of one control room, and the artifact on air is the scorebug itself. The console is built like broadcast hardware: matte sleeve, hairline seams, tabular mono readouts, and a two-pixel radius that never tries to be soft. Nothing glows, nothing floats, nothing is glass. The only light object in the world is the on-air scorebug, and it is deliberately paper-white against the video because that is its job. The score language is literally shared across surfaces: a lane's game and point readout is the white scorebug cell in miniature; the console's giant point block is the same cell enlarged.",
+    "keyCharacteristics": [
+      "Matte dark control surfaces with hairline seams and a two-pixel radius.",
+      "Paper-on-ink score cells that repeat from the master lane to the operator console to the on-air bug.",
+      "Barlow for names and voice; Spline Sans Mono for every number, label, and status.",
+      "Pink used once, only for the serve indicator; red only for errors and destructive actions.",
+      "The scorebug is the only high-key object: white bar, black cells, white numerals, one soft cast shadow."
+    ],
+    "rules": [
+      { "name": "The Serve-Only Pink Rule", "body": "Pink appears only where the serve is indicated. It may move and toggle, but it never becomes a status accent, a highlight, or a second brand color.", "section": "colors" },
+      { "name": "The Paper-on-Ink Rule", "body": "Scores are bone paper with bug-black numerals on dark surfaces, and bug-black cells with white numerals on the light bug. The contrast direction flips with the surface, never the metaphor.", "section": "colors" },
+      { "name": "The Tabular Data Rule", "body": "Every score, game, set, tie-break point, IP, port, uptime, version, and slug is set in Spline Sans Mono with tabular numerals. Team names and prose use Barlow.", "section": "typography" },
+      { "name": "The No-Ellipsis Rule", "body": "The on-air scorebug never truncates a team name with an ellipsis; the name shrinks until it fits. Ellipsis is only permitted in the operator's master lane, where the full name is available on hover.", "section": "typography" },
+      { "name": "The Flat Console Rule", "body": "No lane, card, input, or button carries a resting drop shadow. If a console element looks lifted, it is wrong; use tone or a hairline instead.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do keep the scorebug white-on-black and the console paper-on-ink; the two must remain the same score language at different scales.",
+      "Do set every score and data value in Spline Sans Mono with tabular numerals.",
+      "Do use Barlow for names, headings, and prose.",
+      "Do reserve Serve Pink for the serve indicator and Signal Red for errors and destruction.",
+      "Do use a two-pixel radius and one hairline border everywhere.",
+      "Do keep the console flat and let tone carry depth.",
+      "Do keep the scorebug at 48,48, 120px tall, 780–1100px wide, with names that shrink rather than truncate."
+    ],
+    "donts": [
+      "Don't add gradients, glass, blur, or glow to console surfaces.",
+      "Don't use green, pink, or any hue as a general status accent; LIVE and MATCH OVER are ink/paper, not colored.",
+      "Don't put a resting drop shadow on a lane, card, input, or button.",
+      "Don't use a display or decorative face for micro labels; labels are mono uppercase.",
+      "Don't truncate on-air names with an ellipsis.",
+      "Don't replace the authored racket or undo SVGs with emoji or a glyph font.",
+      "Don't round beyond two pixels or turn status dots into pills."
+    ]
+  }
+}

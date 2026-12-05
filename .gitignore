@@ -1,0 +1,7 @@
+.DS_Store
+
+# Runtime state (created by the server on boot)
+data/
+
+# Local QA artifacts
+*.log

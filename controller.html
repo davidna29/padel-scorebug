@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Konsol Lapangan – Padel Scorebug</title>
+<meta name="color-scheme" content="dark">
+<style>
+
+  @font-face { font-family: "Barlow"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/barlow-400.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/barlow-500.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/barlow-600.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow"; font-style: normal; font-weight: 700; font-display: swap; src: url("/fonts/barlow-700.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow"; font-style: normal; font-weight: 800; font-display: swap; src: url("/fonts/barlow-800.woff2") format("woff2"); }
+  @font-face { font-family: "Spline Sans Mono"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("/fonts/spline-sans-mono.woff2") format("woff2"); }
+
+  :root {
+    --sleeve: #0E0C0A;
+    --panel: #15120E;
+    --panel-2: #1C1813;
+    --ink: #EFE9DA;
+    --paper: #EFE9DA;
+    --ink-dim: #B9B1A2;
+    --mute: #8A8274;
+    --line: rgba(239, 233, 218, .14);
+    --line-soft: rgba(239, 233, 218, .07);
+    --black: #0B0B0B;
+    --serve: #FF2E93;
+    --danger: #FF6B5E;
+    --radius: 2px;
+    --sans: "Barlow", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    --mono: "Spline Sans Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--sleeve); color: var(--ink);
+    font-family: var(--sans); font-size: 15px; line-height: 1.45;
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  }
+  ::selection { background: var(--serve); color: #fff; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  button { font-family: inherit; }
+  a { color: inherit; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: var(--sleeve); }
+  ::-webkit-scrollbar-thumb { background: #2C261E; border: 2px solid var(--sleeve); }
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+  /* Topbar */
+  .topbar { position: sticky; top: 0; z-index: 30; background: var(--sleeve); border-bottom: 1px solid var(--line); }
+  .topbar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 66px; }
+  .left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .back {
+    display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+    font-family: var(--mono); font-size: 10px; font-weight: 600; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--ink-dim); padding: 8px 10px; border: 1px solid var(--line);
+    border-radius: var(--radius); white-space: nowrap;
+  }
+  .back:hover { color: var(--ink); border-color: rgba(239, 233, 218, .34); }
+  .divider { width: 1px; height: 26px; background: var(--line); }
+  .titles { min-width: 0; }
+  .slug { font-family: var(--mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+  .title { font-size: 15px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .right { display: flex; align-items: center; gap: 12px; }
+  .conn { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-dim); }
+  .conn i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink); }
+  .conn.off i { background: var(--danger); }
+  .conn.off { color: var(--danger); }
+
+  .btn {
+    appearance: none; cursor: pointer; touch-action: manipulation;
+    border: 1px solid var(--line); background: transparent; color: var(--ink);
+    font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .1em;
+    text-transform: uppercase; padding: 10px 13px; border-radius: var(--radius);
+    transition: background .14s ease, border-color .14s ease, color .14s ease, transform .05s ease;
+  }
+  .btn:hover { border-color: rgba(239, 233, 218, .34); background: rgba(239, 233, 218, .05); }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { background: var(--paper); color: var(--black); border-color: var(--paper); }
+  .btn.primary:hover { background: #fff; border-color: #fff; }
+  .btn.danger { color: var(--danger); }
+  .btn.danger:hover { border-color: rgba(255, 107, 94, .45); background: rgba(255, 107, 94, .08); }
+  .btn.on { background: var(--paper); color: var(--black); border-color: var(--paper); }
+  .btn.small { padding: 8px 11px; font-size: 10px; }
+
+  /* Notice strips */
+  .strip { display: none; }
+  .strip.on { display: block; }
+  .offline-strip {
+    background: var(--danger); color: #fff; text-align: center;
+    font-family: var(--mono); font-size: 11px; letter-spacing: .06em; padding: 9px 14px;
+  }
+  .version-strip { background: var(--paper); color: var(--black); text-align: center; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; padding: 9px 14px; }
+
+  /* Main */
+  .main { padding: 24px 24px 150px; max-width: 1180px; margin: 0 auto; }
+  .meta-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+  .phase { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
+  .phase b { color: var(--ink-dim); font-weight: 600; }
+  .phase.over b { color: var(--ink); }
+  .overlay-state { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
+  .overlay-state b { color: var(--ink); }
+  .overlay-state.hidden b { color: var(--mute); }
+
+  .court-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .cc {
+    border: 1px solid var(--line); background: var(--panel); border-radius: var(--radius);
+    padding: 18px; transition: border-color .16s ease;
+  }
+  .cc.serving { border-color: rgba(255, 46, 147, .42); }
+  .cc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .team-tag { font-family: var(--mono); font-size: 9px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--mute); }
+  .serve-pill {
+    appearance: none; cursor: pointer; touch-action: manipulation;
+    display: inline-flex; align-items: center; gap: 7px;
+    border: 1px solid var(--line); background: transparent; color: var(--mute);
+    font-family: var(--mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase;
+    padding: 5px 8px; border-radius: var(--radius);
+  }
+  .serve-pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--mute); }
+  .serve-pill.on { color: var(--serve); border-color: rgba(255, 46, 147, .4); }
+  .serve-pill.on i { background: var(--serve); }
+
+  .name-btn {
+    display: block; width: 100%; text-align: left; appearance: none;
+    background: transparent; border: 0; border-radius: var(--radius);
+    color: var(--ink); cursor: pointer; padding: 8px 0 2px;
+    font-family: var(--sans); font-size: clamp(22px, 2.4vw, 30px); font-weight: 800;
+    letter-spacing: -.025em; line-height: 1.08; word-break: break-word;
+    transition: color .14s;
+  }
+  .name-btn:hover { color: #fff; }
+  .name-btn .empty { color: var(--mute); font-weight: 600; }
+  .name-hint { font-family: var(--mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+
+  .scoreline { display: flex; gap: 10px; margin-top: 14px; align-items: stretch; }
+  .point-cell {
+    flex: 1; min-height: 132px; background: var(--paper); color: var(--black);
+    border-radius: var(--radius); display: grid; place-items: center; position: relative;
+  }
+  .point-cell .val {
+    font-family: var(--mono); font-variant-numeric: tabular-nums;
+    font-weight: 800; font-size: clamp(58px, 8.5vw, 96px); line-height: 1;
+    letter-spacing: -.04em;
+  }
+  .point-cell .tb-tag {
+    position: absolute; top: 9px; left: 11px;
+    font-family: var(--mono); font-size: 9px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+    color: rgba(11, 11, 11, .55);
+  }
+  .sub-col { width: 116px; display: grid; gap: 10px; grid-template-rows: 1fr 1fr; }
+  .sub-cell { border: 1px solid var(--line); border-radius: var(--radius); display: flex; flex-direction: column; justify-content: center; padding: 10px 12px; }
+  .sub-k { font-family: var(--mono); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+  .sub-v { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 26px; font-weight: 700; line-height: 1.1; color: var(--ink); }
+
+  .keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+  .keypad.five { grid-template-columns: repeat(5, 1fr); }
+  .keypad.one { grid-template-columns: 1fr; }
+  .key {
+    appearance: none; cursor: pointer; touch-action: manipulation;
+    min-height: 62px; border: 1px solid var(--line); background: transparent;
+    color: var(--ink); border-radius: var(--radius);
+    font-family: var(--mono); font-size: 20px; font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    transition: background .12s, color .12s, border-color .12s, transform .06s;
+  }
+  .key:hover { border-color: rgba(239, 233, 218, .4); background: rgba(239, 233, 218, .05); }
+  .key:active { transform: translateY(1px); }
+  .key.active { background: var(--paper); color: var(--black); border-color: var(--paper); }
+  .key.tb { background: var(--paper); color: var(--black); border-color: var(--paper); font-size: 16px; letter-spacing: .06em; text-transform: uppercase; }
+  .key.tb:hover { background: #fff; }
+
+  .transitions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .trans {
+    appearance: none; cursor: pointer; touch-action: manipulation;
+    min-height: 58px; border-radius: var(--radius);
+    font-family: var(--mono); font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+    transition: background .12s, color .12s, border-color .12s, transform .06s;
+  }
+  .trans:active { transform: translateY(1px); }
+  .trans.game { background: var(--paper); color: var(--black); border: 1px solid var(--paper); }
+  .trans.game:hover { background: #fff; }
+  .trans.set { background: transparent; color: var(--ink); border: 1px solid rgba(239, 233, 218, .5); }
+  .trans.set:hover { background: rgba(239, 233, 218, .07); }
+
+  /* Controls */
+  .undo-wrap { margin-top: 18px; }
+  .undo {
+    appearance: none; cursor: pointer; touch-action: manipulation; width: 100%;
+    min-height: 66px; border-radius: var(--radius); border: 1px solid var(--paper);
+    background: var(--paper); color: var(--black);
+    font-family: var(--mono); font-size: 15px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    transition: background .12s, transform .06s;
+  }
+  .undo:hover { background: #fff; }
+  .undo:active { transform: translateY(1px); }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 8px; }
+  .controls .btn { min-height: 48px; font-size: 10px; }
+
+  /* Dialogs */
+  dialog {
+    border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 0;
+    border-radius: var(--radius); width: min(520px, calc(100vw - 28px));
+    max-height: calc(100vh - 40px); box-shadow: 0 30px 70px rgba(0, 0, 0, .62);
+  }
+  dialog::backdrop { background: rgba(6, 5, 4, .74); }
+  dialog[open] { animation: pop .14s ease-out; }
+  @keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .sheet { padding: 22px; }
+  .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+  .sheet-head h2 { margin: 0; font-size: 20px; letter-spacing: -.02em; }
+  .sheet-head p { margin: 5px 0 0; color: var(--mute); font-size: 12px; }
+  .x {
+    appearance: none; cursor: pointer; border: 1px solid var(--line); background: transparent;
+    color: var(--ink-dim); width: 32px; height: 32px; border-radius: var(--radius);
+    font-size: 17px; line-height: 1; display: grid; place-items: center; flex: none;
+  }
+  .x:hover { color: var(--ink); border-color: rgba(239, 233, 218, .34); }
+  .field { display: grid; gap: 7px; margin-bottom: 14px; }
+  .field > label { font-family: var(--mono); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+  .input {
+    width: 100%; padding: 12px 13px; border: 1px solid var(--line); background: var(--sleeve);
+    color: var(--ink); border-radius: var(--radius); font-family: var(--sans); font-size: 15px;
+    transition: border-color .14s;
+  }
+  .input:focus { outline: none; border-color: var(--ink); }
+  .hint { margin: 2px 0 16px; font-size: 11px; color: var(--mute); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .sheet-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+  .sheet-actions .btn { padding: 12px 16px; }
+
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .seg button {
+    appearance: none; cursor: pointer; border: 0; background: transparent; color: var(--ink-dim);
+    font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase;
+    padding: 13px 10px; text-align: center;
+  }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button.on { background: var(--paper); color: var(--black); font-weight: 700; }
+  .check { display: flex; align-items: center; gap: 10px; margin: 4px 0 14px; }
+  .check input { width: 18px; height: 18px; accent-color: var(--paper); }
+  .check label { font-size: 13px; color: var(--ink-dim); }
+  .reset-option {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 8px;
+  }
+  .reset-option div { min-width: 0; }
+  .reset-option strong { display: block; font-size: 14px; }
+  .reset-option span { font-size: 11px; color: var(--mute); }
+
+  /* Toasts */
+  .toasts { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 70; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
+  .toast {
+    background: var(--paper); color: var(--black);
+    font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .04em;
+    padding: 10px 15px; border-radius: var(--radius); box-shadow: 0 12px 30px rgba(0, 0, 0, .45);
+    animation: toastin .18s ease-out;
+  }
+  .toast.err { background: var(--danger); color: #fff; }
+  @keyframes toastin { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .error-screen { padding: 60px 24px; text-align: center; }
+  .error-screen h1 { font-size: 24px; margin: 0 0 8px; }
+  .error-screen p { color: var(--mute); margin: 0 0 20px; }
+
+  @media (max-width: 900px) {
+    .court-grid { grid-template-columns: 1fr; }
+    .divider { display: none; }
+  }
+  @media (max-width: 620px) {
+    .wrap, .main { padding-left: 16px; padding-right: 16px; }
+    .title { display: none; }
+    .sub-col { width: 96px; }
+    .row2 { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+  }
+</style>
+</head>
+<body>
+<!--
+DIRECTION CONTRACT
+THESIS: The field operator's console is a piece of broadcast hardware – two giant paper point cells, oversized transitions, and one unmissable Undo.
+OWN-WORLD: Matte sleeve and ink, hairline seams, 2px radius, tabular mono numerals; the light scorebug cells enlarged as the primary score readout.
+STORY: Score a point, transition a game or set, correct a mistake instantly, without ever losing the on-air state.
+FIRST VIEWPORT: Sticky court header, then two symmetric team cards; each card carries the name, a giant point cell, game/set sub-cells, a large keypad, and Game/Set; a full-width Undo anchors the bottom.
+FORM: Pinned by the brief (no concept roll): palettes, materials, and control vocabulary are fixed.
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance.
+-->
+
+<div class="version-strip strip" id="versionStrip">Versi baru tersedia – muat ulang halaman ini.</div>
+<div class="offline-strip strip" id="offlineStrip">Terputus dari server – frame terakhir dipertahankan. Coba muat ulang bila server sudah hidup.</div>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="left">
+      <a class="back" href="/">← Master</a>
+      <span class="divider" aria-hidden="true"></span>
+      <div class="titles">
+        <div class="slug mono" id="slugLabel">lapangan</div>
+        <div class="title" id="titleLabel">Memuat…</div>
+      </div>
+    </div>
+    <div class="right">
+      <span class="conn" id="conn" role="status" aria-live="polite"><i></i><span id="connText">Menghubungkan</span></span>
+    </div>
+  </div>
+</header>
+
+<main class="main" id="main">
+  <div class="meta-row">
+    <div class="phase" id="phaseLabel"><b>Memuat</b></div>
+    <div class="overlay-state" id="overlayLabel">Overlay: <b>–</b></div>
+  </div>
+
+  <div class="court-grid" id="courtGrid"></div>
+
+  <div class="undo-wrap">
+    <button class="undo" type="button" id="undoBtn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path>
+      </svg>
+      Undo langkah terakhir
+    </button>
+  </div>
+
+  <div class="controls">
+    <button class="btn" type="button" id="tbBtn">Tie-break</button>
+    <button class="btn" type="button" id="serveBtn">Serve</button>
+    <button class="btn" type="button" id="namesBtn">Edit nama</button>
+    <button class="btn" type="button" id="formatBtn">Format</button>
+    <button class="btn" type="button" id="visibleBtn">Sembunyikan</button>
+    <button class="btn danger" type="button" id="resetBtn">Reset</button>
+  </div>
+</main>
+
+<!-- Names -->
+<dialog id="namesDlg" aria-labelledby="namesTitle">
+  <form class="sheet" id="namesForm" novalidate>
+    <div class="sheet-head">
+      <div>
+        <h2 id="namesTitle">Edit nama</h2>
+        <p>Nama tampil penuh di scorebug; font mengecil otomatis.</p>
+      </div>
+      <button class="x" type="button" data-close aria-label="Tutup">×</button>
+    </div>
+    <div class="field">
+      <label for="editA">Tim A</label>
+      <input class="input" id="editA" maxlength="40" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="editB">Tim B</label>
+      <input class="input" id="editB" maxlength="40" autocomplete="off">
+    </div>
+    <div class="sheet-actions">
+      <button class="btn" type="button" data-close>Batal</button>
+      <button class="btn primary" type="submit">Simpan nama</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Format -->
+<dialog id="formatDlg" aria-labelledby="formatTitle">
+  <form class="sheet" id="formatForm" novalidate>
+    <div class="sheet-head">
+      <div>
+        <h2 id="formatTitle">Format pertandingan</h2>
+        <p>Berlaku untuk match ini.</p>
+      </div>
+      <button class="x" type="button" data-close aria-label="Tutup">×</button>
+    </div>
+
+    <div class="field">
+      <label>Mode deuce</label>
+      <div class="seg" id="advSeg">
+        <button type="button" data-adv="1">Advantage</button>
+        <button type="button" data-adv="0">Golden point</button>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label for="gamesPerSet">Games per set</label>
+        <input class="input mono" id="gamesPerSet" type="number" min="4" max="9" step="1" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label for="tbTarget">Target tie-break</label>
+        <input class="input mono" id="tbTarget" type="number" min="5" max="15" step="1" inputmode="numeric">
+      </div>
+    </div>
+
+    <div class="check">
+      <input type="checkbox" id="superTb">
+      <label for="superTb">Super tie-break untuk set penentu</label>
+    </div>
+
+    <div class="sheet-actions">
+      <button class="btn" type="button" data-close>Batal</button>
+      <button class="btn primary" type="submit">Simpan format</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Reset -->
+<dialog id="resetDlg" aria-labelledby="resetTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div>
+        <h2 id="resetTitle">Reset match</h2>
+        <p>Pilih seberapa bersih match ini dimulai ulang.</p>
+      </div>
+      <button class="x" type="button" data-close aria-label="Tutup">×</button>
+    </div>
+    <div class="reset-option">
+      <div><strong>Reset skor</strong><span>Nama tim dipertahankan.</span></div>
+      <button class="btn" type="button" data-reset="reset">Reset skor</button>
+    </div>
+    <div class="reset-option">
+      <div><strong>Reset total</strong><span>Skor dan nama dikosongkan.</span></div>
+      <button class="btn danger" type="button" data-reset="resetAll">Reset total</button>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn" type="button" data-close>Tutup</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var APP_VER = '1.0.0';
+  var POINTS = ['0', '15', '30', '40', 'AD'];
+  var matchSlug = (function () {
+    var m = location.pathname.match(/^\/([^/]+)\/control\/?$/);
+    return m ? decodeURIComponent(m[1]) : '';
+  })();
+
+  var lastRev = null;
+  var MATCH = null;
+  var DATA = null;
+  var online = null;
+  var polling = false;
+  var pending = false;
+  var versionShown = false;
+  var lastActionAt = 0;
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function num(v) { return String(Number.isFinite(v) ? v : 0); }
+  function pad2(n) { return String(n).padStart(2, '0'); }
+
+  function getJSON(url) {
+    return fetch(url, { cache: 'no-store' }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) { var e = new Error(j.message || ('HTTP ' + r.status)); e.status = r.status; throw e; }
+        return j;
+      });
+    });
+  }
+  function sendJSON(url, body) {
+    return fetch(url, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : '{}', cache: 'no-store'
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) { var e = new Error(j.message || ('HTTP ' + r.status)); e.status = r.status; throw e; }
+        return j;
+      });
+    });
+  }
+
+  function toast(msg, isError) {
+    var box = $('#toasts');
+    var el = document.createElement('div');
+    el.className = 'toast' + (isError ? ' err' : '');
+    el.textContent = msg;
+    box.appendChild(el);
+    setTimeout(function () {
+      el.style.transition = 'opacity .2s ease';
+      el.style.opacity = '0';
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 220);
+    }, 2000);
+  }
+
+  function setOnline(v) {
+    if (online === v) return;
+    online = v;
+    $('#conn').classList.toggle('off', !v);
+    $('#connText').textContent = v ? 'Online' : 'Terputus';
+    $('#offlineStrip').classList.toggle('on', !v);
+  }
+
+  function checkVersion(v) {
+    if (!v || v === APP_VER || versionShown) return;
+    versionShown = true;
+    $('#versionStrip').classList.add('on');
+  }
+
+  /* ----------------------------- Poll ----------------------------- */
+  function poll(force) {
+    if (!matchSlug) { showError('Alamat konsol tidak valid.'); return; }
+    if (polling) { if (force) pending = true; return; }
+    polling = true;
+    var q = (!force && lastRev !== null) ? ('?rev=' + encodeURIComponent(lastRev)) : '';
+    getJSON('/api/m/' + encodeURIComponent(matchSlug) + '/state' + q).then(function (j) {
+      setOnline(true);
+      if (j.appVer) checkVersion(j.appVer);
+      if (j.unchanged) return;
+      lastRev = j.rev;
+      MATCH = j.match;
+      DATA = j;
+      render();
+    }).catch(function (err) {
+      if (err && err.status === 404) { showError('Lapangan ini sudah dihapus.'); return; }
+      setOnline(false);
+    }).then(function () {
+      polling = false;
+      if (pending) { pending = false; poll(true); }
+    });
+  }
+
+  /* ----------------------------- Render ----------------------------- */
+  function teamName(i) {
+    if (!MATCH) return i === 0 ? 'Tim A' : 'Tim B';
+    var n = MATCH.teams[i].name;
+    return n || (i === 0 ? 'Tim A' : 'Tim B');
+  }
+
+  function teamCard(i) {
+    var t = MATCH.teams[i];
+    var serving = MATCH.serving === i;
+    var tb = MATCH.tiebreak;
+    var pointText = tb ? num(t.tbPoints) : t.points;
+    var wins = MATCH.setsWon ? MATCH.setsWon[i] : 0;
+    var fallback = i === 0 ? 'Tim A' : 'Tim B';
+    var nameHtml = t.name ? esc(t.name) : '<span class="empty">' + fallback + '</span>';
+
+    var keys;
+    if (tb) {
+      keys = '<button class="key tb" type="button" data-act="tbpoint" data-team="' + i + '">+1 Poin tie-break</button>';
+    } else {
+      var values = ['0', '15', '30', '40'].concat(MATCH.format.advantage ? ['AD'] : []);
+      keys = values.map(function (value) {
+        var active = t.points === value ? ' active' : '';
+        return '<button class="key' + active + '" type="button" data-act="point" data-team="' + i +
+          '" data-value="' + value + '">' + value + '</button>';
+      }).join('');
+    }
+    var keyClass = tb ? 'one' : (MATCH.format.advantage ? 'five' : '');
+
+    return '<section class="cc' + (serving ? ' serving' : '') + '">' +
+      '<header class="cc-head">' +
+        '<span class="team-tag">Tim ' + (i === 0 ? 'A' : 'B') + '</span>' +
+        '<button class="serve-pill' + (serving ? ' on' : '') + '" type="button" data-act="serve" data-team="' + i + '" aria-pressed="' + serving + '">' +
+          '<i></i>' + (serving ? 'Serve' : 'Serve') +
+        '</button>' +
+      '</header>' +
+      '<button class="name-btn" type="button" data-act="names">' + nameHtml + '</button>' +
+      '<div class="name-hint">Ketuk nama untuk mengedit</div>' +
+      '<div class="scoreline">' +
+        '<div class="point-cell">' + (tb ? '<span class="tb-tag">TB</span>' : '') +
+          '<span class="val">' + esc(pointText) + '</span>' +
+        '</div>' +
+        '<div class="sub-col">' +
+          '<div class="sub-cell"><span class="sub-k">Game</span><span class="sub-v">' + num(t.games) + '</span></div>' +
+          '<div class="sub-cell"><span class="sub-k">Set</span><span class="sub-v">' + num(wins) + '</span></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="keypad ' + keyClass + '">' + keys + '</div>' +
+      '<div class="transitions">' +
+        '<button class="trans game" type="button" data-act="game" data-team="' + i + '">Game</button>' +
+        '<button class="trans set" type="button" data-act="set" data-team="' + i + '">Set</button>' +
+      '</div>' +
+    '</section>';
+  }
+
+  function phaseText() {
+    if (MATCH.phase === 'matchOver') return 'Match selesai';
+    if (MATCH.phase === 'setBreak') return 'Jeda set';
+    return 'Sedang bermain';
+  }
+
+  function render() {
+    if (!MATCH) return;
+    document.title = (teamName(0) + ' vs ' + teamName(1)) + ' – Konsol';
+    $('#slugLabel').textContent = matchSlug;
+    $('#titleLabel').textContent = teamName(0) + ' vs ' + teamName(1);
+
+    var phase = $('#phaseLabel');
+    phase.className = 'phase' + (MATCH.phase === 'matchOver' ? ' over' : '');
+    phase.innerHTML = '<b>' + esc(phaseText()) + '</b>' +
+      (MATCH.tiebreak ? ' · <span>Tie-break</span>' : '');
+
+    var ov = $('#overlayLabel');
+    ov.className = 'overlay-state' + (MATCH.visible ? '' : ' hidden');
+    ov.innerHTML = 'Overlay: <b>' + (MATCH.visible ? 'Tampil' : 'Tersembunyi') + '</b>' +
+      (MATCH.phase === 'matchOver' ? ' · <span>Selesai</span>' : '');
+
+    $('#courtGrid').innerHTML = teamCard(0) + teamCard(1);
+
+    var tbBtn = $('#tbBtn');
+    tbBtn.textContent = 'Tie-break: ' + (MATCH.tiebreak ? 'On' : 'Off');
+    tbBtn.classList.toggle('on', MATCH.tiebreak);
+
+    var serveBtn = $('#serveBtn');
+    serveBtn.textContent = 'Serve: Tim ' + (MATCH.serving === 0 ? 'A' : 'B');
+
+    $('#visibleBtn').textContent = MATCH.visible ? 'Sembunyikan' : 'Tampilkan';
+  }
+
+  function showError(message) {
+    $('#courtGrid').innerHTML = '<div class="error-screen" style="grid-column:1/-1">' +
+      '<h1>' + esc(message) + '</h1>' +
+      '<p>Kembali ke master untuk membuat atau membuka lapangan lain.</p>' +
+      '<a class="btn primary" href="/" style="text-decoration:none;display:inline-block">Buka master</a></div>';
+    $('#undoBtn').disabled = true;
+    ['tbBtn', 'serveBtn', 'namesBtn', 'formatBtn', 'visibleBtn', 'resetBtn'].forEach(function (id) {
+      var el = $('#' + id); if (el) el.disabled = true;
+    });
+  }
+
+  /* ----------------------------- Actions ----------------------------- */
+  function action(body, label, btn) {
+    var now = Date.now();
+    if (now - lastActionAt < 90) return;
+    lastActionAt = now;
+    if (btn) btn.disabled = true;
+    sendJSON('/api/m/' + encodeURIComponent(matchSlug) + '/state', body).then(function () {
+      toast(label);
+      poll(true);
+    }).catch(function (err) {
+      toast(err.message || 'Aksi gagal', true);
+      if (btn) btn.disabled = false;
+      poll(true);
+    });
+  }
+
+  document.addEventListener('click', function (event) {
+    var closer = event.target.closest('[data-close]');
+    if (closer) {
+      var dlg = closer.closest('dialog');
+      if (dlg && dlg.close) dlg.close();
+      return;
+    }
+
+    var btn = event.target.closest('[data-act]');
+    if (!btn || !MATCH) return;
+    var act = btn.getAttribute('data-act');
+    var team = Number(btn.getAttribute('data-team'));
+
+    if (act === 'point') {
+      var value = btn.getAttribute('data-value');
+      action({ action: 'point', team: team, value: value }, 'Poin ' + value + ' · ' + teamName(team), btn);
+    } else if (act === 'tbpoint') {
+      action({ action: 'tbPoint', team: team }, '+1 tie-break · ' + teamName(team), btn);
+    } else if (act === 'game') {
+      action({ action: 'game', team: team }, 'Game · ' + teamName(team), btn);
+    } else if (act === 'set') {
+      action({ action: 'set', team: team }, 'Set · ' + teamName(team), btn);
+    } else if (act === 'serve') {
+      action({ action: 'serve', team: team }, 'Serve · ' + teamName(team), btn);
+    } else if (act === 'names') {
+      openNames();
+    }
+  });
+
+  $('#undoBtn').addEventListener('click', function () {
+    action({ action: 'undo' }, 'Undo');
+  });
+  $('#tbBtn').addEventListener('click', function () {
+    action({ action: 'tb', on: !MATCH.tiebreak }, MATCH.tiebreak ? 'Tie-break dimatikan' : 'Tie-break aktif');
+  });
+  $('#serveBtn').addEventListener('click', function () {
+    action({ action: 'serve' }, 'Serve dipindah');
+  });
+  $('#visibleBtn').addEventListener('click', function () {
+    action({ action: 'visible' }, MATCH.visible ? 'Overlay disembunyikan' : 'Overlay ditampilkan');
+  });
+
+  /* ----------------------------- Names ----------------------------- */
+  function openNames() {
+    $('#editA').value = MATCH.teams[0].name || '';
+    $('#editB').value = MATCH.teams[1].name || '';
+    $('#namesDlg').showModal();
+    setTimeout(function () { $('#editA').focus(); }, 40);
+  }
+  $('#namesBtn').addEventListener('click', openNames);
+  $('#namesForm').addEventListener('submit', function (event) {
+    event.preventDefault();
+    var a = $('#editA').value.trim();
+    var b = $('#editB').value.trim();
+    action({ action: 'names', names: [a, b] }, 'Nama disimpan');
+    $('#namesDlg').close();
+  });
+
+  /* ----------------------------- Format ----------------------------- */
+  var advChoice = 1;
+  function syncAdv() {
+    document.querySelectorAll('#advSeg [data-adv]').forEach(function (el) {
+      el.classList.toggle('on', Number(el.getAttribute('data-adv')) === advChoice);
+    });
+  }
+  $('#advSeg').addEventListener('click', function (event) {
+    var b = event.target.closest('[data-adv]');
+    if (!b) return;
+    advChoice = Number(b.getAttribute('data-adv'));
+    syncAdv();
+  });
+  function openFormat() {
+    advChoice = MATCH.format.advantage ? 1 : 0;
+    syncAdv();
+    $('#gamesPerSet').value = MATCH.format.gamesPerSet;
+    $('#tbTarget').value = MATCH.format.tbTarget;
+    $('#superTb').checked = !!MATCH.format.superTiebreak;
+    $('#formatDlg').showModal();
+  }
+  $('#formatBtn').addEventListener('click', openFormat);
+  $('#formatForm').addEventListener('submit', function (event) {
+    event.preventDefault();
+    var games = parseInt($('#gamesPerSet').value, 10);
+    var target = parseInt($('#tbTarget').value, 10);
+    if (!(games >= 4 && games <= 9)) { toast('Games per set harus 4–9', true); return; }
+    if (!(target >= 5 && target <= 15)) { toast('Target tie-break harus 5–15', true); return; }
+    action({
+      action: 'format',
+      format: {
+        advantage: advChoice === 1,
+        gamesPerSet: games,
+        tbTarget: target,
+        superTiebreak: $('#superTb').checked
+      }
+    }, 'Format disimpan');
+    $('#formatDlg').close();
+  });
+
+  /* ----------------------------- Reset ----------------------------- */
+  $('#resetBtn').addEventListener('click', function () {
+    $('#resetDlg').showModal();
+  });
+  $('#resetDlg').addEventListener('click', function (event) {
+    var b = event.target.closest('[data-reset]');
+    if (!b) return;
+    var kind = b.getAttribute('data-reset');
+    action({ action: kind }, kind === 'resetAll' ? 'Match direset total' : 'Skor direset');
+    $('#resetDlg').close();
+  });
+
+  /* ----------------------------- Boot ----------------------------- */
+  poll(true);
+  setInterval(function () { poll(false); }, 500);
+})();
+</script>
+</body>
+</html>

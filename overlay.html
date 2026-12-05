@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scorebug – Padel</title>
+<meta name="color-scheme" content="light">
+<style>
+
+  @font-face { font-family: "Barlow"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/barlow-400.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/barlow-500.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/barlow-600.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow"; font-style: normal; font-weight: 700; font-display: swap; src: url("/fonts/barlow-700.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow"; font-style: normal; font-weight: 800; font-display: swap; src: url("/fonts/barlow-800.woff2") format("woff2"); }
+  @font-face { font-family: "Spline Sans Mono"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("/fonts/spline-sans-mono.woff2") format("woff2"); }
+
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: transparent; overflow: hidden;
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  }
+  body.bg-test { background: #24524C; }
+  body.no-shadow .bug { box-shadow: none !important; }
+
+  .stage { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+  .stack { position: absolute; left: 48px; top: 48px; display: flex; flex-direction: column; align-items: flex-start; }
+
+  .bug {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr) 74px 104px;
+    grid-template-rows: 60px 60px;
+    height: 120px;
+    width: 980px;
+    background: #FFFFFF;
+    border-radius: 2px;
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .22);
+    font-family: "Barlow", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    color: #0B0B0B;
+  }
+
+  .logo-cell {
+    grid-column: 1; grid-row: 1 / 3;
+    position: relative;
+    display: grid; place-items: center;
+    padding: 14px;
+    background: #FFFFFF;
+    border-right: 1px solid #E8E8E8;
+  }
+  .logo-cell img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .logo-fallback {
+    position: absolute; inset: 14px;
+    display: grid; place-items: center;
+    background: #0B0B0B; color: #FFFFFF;
+    border-radius: 2px;
+    font-weight: 800; font-size: 34px; letter-spacing: .04em;
+  }
+
+  .name-cell {
+    grid-column: 2;
+    display: flex; align-items: center; gap: 9px;
+    padding: 0 22px; min-width: 0;
+    background: #FFFFFF; color: #0B0B0B;
+  }
+  .name-cell.a { grid-row: 1; border-bottom: 1px solid #E8E8E8; }
+  .name-cell.b { grid-row: 2; }
+
+  .serve-dot { width: 9px; height: 9px; flex: none; border-radius: 50%; background: #FF2E93; opacity: 0; }
+  .name-cell.serving .serve-dot { opacity: 1; }
+
+  .name-text {
+    flex: 0 1 auto; min-width: 0; max-width: 100%;
+    font-weight: 700; font-size: 28px; line-height: 1;
+    letter-spacing: -.015em;
+    white-space: nowrap; overflow: hidden;
+  }
+
+  .sets-dots { display: none; flex: none; gap: 5px; padding-left: 10px; }
+  .sets-dots.on { display: flex; }
+  .sets-dots i { width: 7px; height: 7px; border-radius: 50%; background: #0B0B0B; display: block; }
+
+  .num {
+    background: #0B0B0B; color: #FFFFFF;
+    display: grid; place-items: center;
+    font-family: "Spline Sans Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-weight: 800; font-size: 32px; line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.02em;
+  }
+  .game-cell { grid-column: 3; border-left: 1px solid #E8E8E8; }
+  .pt-cell { grid-column: 4; border-left: 1px solid #E8E8E8; }
+  .game-cell.a, .pt-cell.a { grid-row: 1; border-bottom: 1px solid #E8E8E8; }
+  .game-cell.b, .pt-cell.b { grid-row: 2; }
+
+  .handle {
+    margin-top: 12px; padding-left: 1px;
+    font-family: "Barlow", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    font-size: 18px; font-weight: 700; letter-spacing: .03em;
+    color: #FFFFFF;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .62), 0 0 10px rgba(0, 0, 0, .32);
+    white-space: nowrap;
+  }
+  .handle:empty { display: none; }
+
+  .gone {
+    display: none;
+    position: absolute; left: 48px; top: 48px;
+    width: 420px; padding: 22px 24px;
+    background: #0B0B0B; color: #EFE9DA;
+    border-radius: 2px;
+    font-family: "Barlow", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .4);
+  }
+  .gone.on { display: block; }
+  .gone .k { font-family: "Spline Sans Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: #8A8274; }
+  .gone h1 { font-size: 19px; margin: 10px 0 6px; }
+  .gone p { margin: 0 0 16px; font-size: 13px; color: #B9B1A2; line-height: 1.5; }
+  .gone a { display: inline-block; padding: 9px 13px; background: #EFE9DA; color: #0B0B0B; text-decoration: none; border-radius: 2px; font-family: "Spline Sans Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition-duration: .001ms !important; }
+  }
+</style>
+</head>
+<body>
+<!--
+DIRECTION CONTRACT
+THESIS: A physical broadcast scorebug – a crisp white bar that sits over live video, with the score in black-outlined cells, not a web widget.
+OWN-WORLD: White #FFFFFF bar, ink #0B0B0B text, black number cells with white numerals, #E8E8E8 hairlines, a 120px logo plate, a single pink serve dot, and a whisper of cast shadow.
+STORY: A viewer reads both teams, the current game and point, and who is serving in a single glance; the operator's console keeps it true.
+FIRST VIEWPORT: At 48,48 on a 1920×1080 transparent field: logo plate, two full team names, and two black numeric columns (game, point).
+FORM: Pinned by the brief (no concept roll): the scorebug's palette, proportions, and material are fixed.
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance.
+-->
+
+<div class="stage">
+  <div class="stack">
+    <div class="bug" id="bug" aria-live="polite">
+      <div class="logo-cell" id="logoCell">
+        <div class="logo-fallback" id="logoFallback">PS</div>
+      </div>
+
+      <div class="name-cell a" id="nameCellA">
+        <span class="serve-dot" aria-hidden="true"></span>
+        <span class="name-text" id="nameA"></span>
+        <span class="sets-dots" id="setsA" aria-hidden="true"></span>
+      </div>
+      <div class="num game-cell a" id="gameA">0</div>
+      <div class="num pt-cell a" id="ptA">0</div>
+
+      <div class="name-cell b" id="nameCellB">
+        <span class="serve-dot" aria-hidden="true"></span>
+        <span class="name-text" id="nameB"></span>
+        <span class="sets-dots" id="setsB" aria-hidden="true"></span>
+      </div>
+      <div class="num game-cell b" id="gameB">0</div>
+      <div class="num pt-cell b" id="ptB">0</div>
+    </div>
+    <div class="handle" id="handle"></div>
+  </div>
+
+  <div class="gone" id="gone">
+    <div class="k">Padel Scorebug · 404</div>
+    <h1>Lapangan tidak ditemukan</h1>
+    <p>Match ini mungkin sudah dihapus dari master console.</p>
+    <a href="/" target="_top">Buka master</a>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var APP_VER = '1.0.0';
+  var slug = decodeURIComponent(location.pathname.replace(/^\/+/, '').replace(/\/+$/, ''));
+  var params = new URLSearchParams(location.search);
+  var showSets = params.get('sets') === '1';
+
+  if (params.get('shadow') === '0') document.body.classList.add('no-shadow');
+  if (params.get('bg') === '1') document.body.classList.add('bg-test');
+
+  var lastRev = null;
+  var MATCH = null;
+  var BRAND = null;
+  var polling = false;
+  var pending = false;
+  var gone = false;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var bugEl = $('bug');
+  var logoCell = $('logoCell');
+  var logoImg = null;
+  var logoFallback = $('logoFallback');
+  var handleEl = $('handle');
+
+  var els = {
+    0: { cell: $('nameCellA'), name: $('nameA'), game: $('gameA'), pt: $('ptA'), sets: $('setsA') },
+    1: { cell: $('nameCellB'), name: $('nameB'), game: $('gameB'), pt: $('ptB'), sets: $('setsB') }
+  };
+
+  function num(v) { return String(Number.isFinite(v) ? v : 0); }
+
+  function hideBug() {
+    bugEl.style.display = 'none';
+    handleEl.style.display = 'none';
+  }
+
+  function poll(force) {
+    if (polling) { if (force) pending = true; return; }
+    polling = true;
+    var q = '?view=overlay';
+    if (!force && lastRev !== null) q += '&rev=' + encodeURIComponent(lastRev);
+    fetch('/api/m/' + encodeURIComponent(slug) + '/state' + q, { cache: 'no-store' })
+      .then(function (r) {
+        if (r.status === 404) {
+          var err = new Error('gone');
+          err.gone = true;
+          throw err;
+        }
+        return r.json();
+      })
+      .then(function (j) {
+        if (j.appVer && j.appVer !== APP_VER) {
+          try { console.warn('[scorebug] versi server ' + j.appVer + ' ≠ versi overlay ' + APP_VER + ' – muat ulang Browser Source.'); } catch (_) { /* ignore */ }
+        }
+        if (j.unchanged) return;
+        lastRev = j.rev;
+        MATCH = j.match;
+        BRAND = j.brand || { handle: '' };
+        gone = false;
+        $('gone').classList.remove('on');
+        render();
+      })
+      .catch(function (err) {
+        if (err && err.gone) {
+          gone = true;
+          hideBug();
+          $('gone').classList.add('on');
+        }
+        // Network failure: keep the last frame on screen.
+      })
+      .then(function () {
+        polling = false;
+        if (pending) { pending = false; poll(true); }
+      });
+  }
+
+  function setLogo(url) {
+    if (url) {
+      if (!logoImg) {
+        logoImg = document.createElement('img');
+        logoImg.id = 'logoImg';
+        logoImg.alt = '';
+        logoCell.insertBefore(logoImg, logoCell.firstChild);
+      }
+      if (logoImg.getAttribute('data-src') !== url) {
+        logoImg.setAttribute('data-src', url);
+        logoImg.src = url;
+      }
+      logoImg.style.display = 'block';
+      logoFallback.style.display = 'none';
+    } else {
+      if (logoImg && logoImg.parentNode) {
+        logoImg.parentNode.removeChild(logoImg);
+        logoImg = null;
+      }
+      logoFallback.style.display = 'grid';
+    }
+  }
+
+  function setSetsDots(i, wins) {
+    var host = els[i].sets;
+    host.innerHTML = '';
+    if (!showSets) { host.classList.remove('on'); return; }
+    host.classList.add('on');
+    for (var k = 0; k < wins; k += 1) {
+      host.appendChild(document.createElement('i'));
+    }
+  }
+
+  function fitName(el) {
+    el.style.fontSize = '28px';
+    var size = 28;
+    // Shrink until the full name fits; never truncate with an ellipsis.
+    while (el.scrollWidth > el.clientWidth + 1 && size > 12) {
+      size -= 1;
+      el.style.fontSize = size + 'px';
+    }
+  }
+
+  function render() {
+    if (!MATCH) return;
+    var m = MATCH;
+
+    if (!m.visible) {
+      hideBug();
+    } else {
+      bugEl.style.display = 'grid';
+      handleEl.style.display = (BRAND && BRAND.handle) ? 'block' : 'none';
+    }
+    handleEl.textContent = (BRAND && BRAND.handle) ? BRAND.handle : '';
+    setLogo(BRAND && BRAND.logoUrl);
+
+    var tb = !!m.tiebreak;
+
+    for (var i = 0; i < 2; i += 1) {
+      var t = m.teams[i];
+      var fallback = i === 0 ? 'TIM A' : 'TIM B';
+      var name = (t.name || fallback);
+      els[i].name.textContent = name;
+      els[i].game.textContent = num(t.games);
+      els[i].pt.textContent = tb ? num(t.tbPoints) : t.points;
+      els[i].cell.classList.toggle('serving', m.serving === i);
+      setSetsDots(i, m.setsWon ? m.setsWon[i] : 0);
+    }
+
+    // Bar width follows the longest name within the brief's 780–1100 range.
+    var longest = Math.max(els[0].name.textContent.length, els[1].name.textContent.length, 8);
+    var width = Math.max(780, Math.min(1100, 372 + longest * 14.5));
+    bugEl.style.width = Math.round(width) + 'px';
+
+    // Layout is final now; fit both names.
+    fitName(els[0].name);
+    fitName(els[1].name);
+  }
+
+  if (!slug) {
+    hideBug();
+    $('gone').classList.add('on');
+  } else {
+    poll(true);
+    setInterval(function () { poll(false); }, 300);
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1028 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Padel Scorebug – Master Console</title>
+<meta name="color-scheme" content="dark">
+<style>
+
+  @font-face { font-family: "Barlow"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/barlow-400.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/barlow-500.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/barlow-600.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow"; font-style: normal; font-weight: 700; font-display: swap; src: url("/fonts/barlow-700.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow"; font-style: normal; font-weight: 800; font-display: swap; src: url("/fonts/barlow-800.woff2") format("woff2"); }
+  @font-face { font-family: "Spline Sans Mono"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("/fonts/spline-sans-mono.woff2") format("woff2"); }
+
+  :root {
+    --sleeve: #0E0C0A;
+    --panel: #15120E;
+    --panel-2: #1C1813;
+    --ink: #EFE9DA;
+    --paper: #EFE9DA;
+    --ink-dim: #B9B1A2;
+    --mute: #8A8274;
+    --line: rgba(239, 233, 218, .14);
+    --line-soft: rgba(239, 233, 218, .07);
+    --black: #0B0B0B;
+    --serve: #FF2E93;
+    --danger: #FF6B5E;
+    --radius: 2px;
+    --sans: "Barlow", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    --mono: "Spline Sans Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--sleeve);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection { background: var(--serve); color: #fff; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  button { font-family: inherit; }
+  a { color: inherit; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: var(--sleeve); }
+  ::-webkit-scrollbar-thumb { background: #2C261E; border: 2px solid var(--sleeve); }
+  ::-webkit-scrollbar-thumb:hover { background: #3A3329; }
+
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+
+  /* Topbar */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: var(--sleeve);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar .wrap {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 18px; height: 68px;
+  }
+  .brand { display: flex; align-items: center; gap: 13px; min-width: 0; }
+  .mark {
+    width: 38px; height: 38px; flex: none;
+    display: grid; place-items: center;
+    border: 1px solid var(--line); border-radius: var(--radius);
+    color: var(--ink);
+  }
+  .wordmark { display: flex; align-items: baseline; gap: 7px; white-space: nowrap; }
+  .wordmark b { font-size: 15px; font-weight: 800; letter-spacing: .17em; }
+  .wordmark span { font-size: 10px; font-weight: 600; letter-spacing: .2em; color: var(--mute); text-transform: uppercase; }
+  .kicker {
+    font-family: var(--mono); font-size: 9px; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--mute); padding-left: 12px;
+    margin-left: 2px; border-left: 1px solid var(--line); white-space: nowrap;
+  }
+  .meta { display: flex; align-items: center; gap: 14px; }
+  .conn {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: 10px; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--ink-dim);
+  }
+  .conn i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink); }
+  .conn-short { display: none; }
+  .conn.off i { background: var(--danger); }
+  .conn.off { color: var(--danger); }
+  .ip { font-size: 11px; color: var(--mute); letter-spacing: .02em; }
+
+  .btn {
+    appearance: none; cursor: pointer; touch-action: manipulation; white-space: nowrap;
+    border: 1px solid var(--line); background: transparent; color: var(--ink);
+    font-family: var(--mono); font-size: 11px; font-weight: 600;
+    letter-spacing: .1em; text-transform: uppercase;
+    padding: 10px 13px; border-radius: var(--radius);
+    transition: background .14s ease, border-color .14s ease, color .14s ease, transform .05s ease;
+  }
+  .btn:hover { border-color: rgba(239, 233, 218, .34); background: rgba(239, 233, 218, .05); }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { background: var(--paper); color: var(--black); border-color: var(--paper); }
+  .btn.primary:hover { background: #fff; border-color: #fff; }
+  .btn.danger { color: var(--danger); }
+  .btn.danger:hover { border-color: rgba(255, 107, 94, .45); background: rgba(255, 107, 94, .08); }
+  .btn.small { padding: 7px 10px; font-size: 10px; }
+
+  /* Section */
+  .section-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 16px; margin: 30px 0 15px;
+  }
+  .section-head h2 {
+    margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .18em;
+    text-transform: uppercase; color: var(--ink-dim);
+  }
+  .section-count { font-size: 11px; color: var(--mute); letter-spacing: .06em; }
+
+  /* Lanes */
+  .lanes { display: grid; gap: 12px; }
+  .lane {
+    border: 1px solid var(--line); border-radius: var(--radius);
+    background: var(--panel);
+    transition: border-color .16s ease, background .16s ease;
+  }
+  .lane:hover { border-color: rgba(239, 233, 218, .24); }
+  .lane-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 11px 15px; border-bottom: 1px solid var(--line-soft);
+  }
+  .lane-id { display: flex; align-items: center; gap: 11px; flex-wrap: wrap; }
+  .court { font-family: var(--mono); font-size: 12px; color: var(--mute); letter-spacing: .06em; }
+  .badge {
+    font-family: var(--mono); font-size: 9px; font-weight: 700; letter-spacing: .14em;
+    text-transform: uppercase; padding: 4px 7px; border-radius: var(--radius);
+    border: 1px solid var(--line); color: var(--mute);
+  }
+  .badge.live { color: var(--black); border-color: var(--paper); background: var(--paper); }
+  .vmix { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-dim); }
+  .vmix i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-dim); }
+  .phase-tag { font-family: var(--mono); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
+  .phase-tag.over { color: var(--ink); font-weight: 700; }
+  .lane-tools { display: flex; align-items: center; gap: 4px; }
+  .tool {
+    appearance: none; cursor: pointer; touch-action: manipulation;
+    border: 1px solid transparent; background: transparent; color: var(--mute);
+    font-family: var(--mono); font-size: 10px; font-weight: 600; letter-spacing: .09em;
+    text-transform: uppercase; padding: 6px 8px; border-radius: var(--radius);
+    text-decoration: none; transition: color .14s, background .14s, border-color .14s;
+  }
+  .tool:hover { color: var(--ink); background: rgba(239, 233, 218, .05); border-color: var(--line-soft); }
+  .tool.danger:hover { color: var(--danger); background: rgba(255, 107, 94, .08); }
+
+  .lane-body { padding: 9px 15px 12px; }
+  .teams { display: grid; gap: 3px; }
+
+  .team-row {
+    display: grid;
+    grid-template-columns: 12px minmax(0, 1fr) auto auto;
+    grid-template-areas: "serve name mini key";
+    align-items: center; gap: 12px;
+    padding: 6px 0;
+  }
+  .team-row + .team-row { border-top: 1px solid var(--line-soft); }
+  .serve { grid-area: serve; width: 8px; height: 8px; border-radius: 50%; background: var(--serve); opacity: 0; }
+  .team-row.serving .serve { opacity: 1; }
+  .team-name {
+    grid-area: name; min-width: 0;
+    font-size: 15px; font-weight: 700; letter-spacing: -.01em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink);
+  }
+  .team-name .empty { color: var(--mute); font-weight: 500; }
+  .setscore { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; color: var(--ink-dim); }
+  .mini { grid-area: mini; display: flex; gap: 3px; }
+  .cell {
+    display: grid; place-items: center; height: 30px; border-radius: var(--radius);
+    background: var(--paper); color: var(--black);
+    font-family: var(--mono); font-weight: 700; font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+  .cell.game { min-width: 32px; padding: 0 6px; }
+  .cell.pt { min-width: 42px; padding: 0 8px; }
+  .key { grid-area: key; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+  .pkey {
+    appearance: none; cursor: pointer; touch-action: manipulation;
+    min-width: 32px; height: 30px; padding: 0 7px;
+    border: 1px solid var(--line); background: transparent; color: var(--ink-dim);
+    font-family: var(--mono); font-size: 12px; font-weight: 600;
+    border-radius: var(--radius); font-variant-numeric: tabular-nums;
+    transition: background .12s, color .12s, border-color .12s;
+  }
+  .pkey:hover { border-color: rgba(239, 233, 218, .34); color: var(--ink); }
+  .pkey.active { background: var(--paper); color: var(--black); border-color: var(--paper); }
+  .pkey.live-ad { min-width: 38px; }
+  .cmd {
+    appearance: none; cursor: pointer; touch-action: manipulation;
+    height: 30px; padding: 0 9px; border: 1px solid var(--line);
+    background: transparent; color: var(--ink);
+    font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: .06em;
+    border-radius: var(--radius); transition: background .12s, border-color .12s;
+  }
+  .cmd:hover { background: rgba(239, 233, 218, .07); border-color: rgba(239, 233, 218, .34); }
+
+  .empty-state {
+    border: 1px dashed var(--line); border-radius: var(--radius);
+    padding: 54px 24px; text-align: center; color: var(--mute);
+  }
+  .empty-state strong { display: block; color: var(--ink); font-size: 17px; margin-bottom: 8px; }
+  .empty-state p { margin: 0 auto 20px; max-width: 40ch; }
+
+  /* Footer */
+  .footer {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    flex-wrap: wrap; margin-top: 40px; padding: 20px 0 40px;
+    border-top: 1px solid var(--line-soft);
+    font-family: var(--mono); font-size: 10px; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--mute);
+  }
+  .persist-warn {
+    display: none; align-items: center; gap: 9px;
+    font-family: var(--mono); font-size: 10px; letter-spacing: .06em;
+    color: var(--danger); border: 1px solid rgba(255, 107, 94, .35);
+    border-radius: var(--radius); padding: 8px 11px; margin-top: 16px;
+  }
+  .persist-warn.on { display: inline-flex; }
+
+  /* Version banner */
+  .version-banner {
+    display: none; position: fixed; inset: 0 0 auto 0; z-index: 60;
+    padding: 10px 16px; text-align: center; background: var(--paper); color: var(--black);
+    font-family: var(--mono); font-size: 11px; letter-spacing: .06em;
+  }
+  .version-banner.on { display: block; }
+
+  /* Dialogs */
+  dialog {
+    border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+    padding: 0; border-radius: var(--radius);
+    width: min(560px, calc(100vw - 28px));
+    max-height: calc(100vh - 40px);
+    box-shadow: 0 30px 70px rgba(0, 0, 0, .62);
+  }
+  dialog::backdrop { background: rgba(6, 5, 4, .74); }
+  dialog[open] { animation: pop .14s ease-out; }
+  @keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .sheet { padding: 22px; }
+  .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+  .sheet-head h2 { margin: 0; font-size: 20px; letter-spacing: -.02em; }
+  .sheet-head p { margin: 5px 0 0; color: var(--mute); font-size: 12px; }
+  .x {
+    appearance: none; cursor: pointer; border: 1px solid var(--line); background: transparent;
+    color: var(--ink-dim); width: 32px; height: 32px; border-radius: var(--radius);
+    font-size: 17px; line-height: 1; display: grid; place-items: center; flex: none;
+  }
+  .x:hover { color: var(--ink); border-color: rgba(239, 233, 218, .34); }
+
+  .chips-label { font-family: var(--mono); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); margin-bottom: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; min-height: 30px; }
+  .chip {
+    appearance: none; cursor: pointer; border: 1px solid var(--line); background: transparent;
+    color: var(--ink-dim); font-family: var(--mono); font-size: 10px; letter-spacing: .02em;
+    padding: 7px 10px; border-radius: var(--radius); max-width: 100%;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .chip:hover { color: var(--ink); border-color: rgba(239, 233, 218, .34); background: rgba(239, 233, 218, .04); }
+  .muted-note { font-size: 12px; color: var(--mute); }
+
+  .field { display: grid; gap: 7px; margin-bottom: 14px; }
+  .field > label { font-family: var(--mono); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+  .input {
+    width: 100%; padding: 12px 13px; border: 1px solid var(--line);
+    background: var(--sleeve); color: var(--ink); border-radius: var(--radius);
+    font-family: var(--sans); font-size: 15px; transition: border-color .14s;
+  }
+  .input::placeholder { color: var(--mute); }
+  .input:focus { outline: none; border-color: var(--ink); }
+  .hint { margin: 2px 0 18px; font-size: 11px; color: var(--mute); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .sheet-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; flex-wrap: wrap; }
+  .sheet-actions .btn { padding: 12px 16px; }
+
+  /* Server sheet */
+  .server-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line-soft); border: 1px solid var(--line-soft); border-radius: var(--radius); overflow: hidden; margin-bottom: 20px; }
+  .server-grid div { background: var(--panel); padding: 11px 13px; }
+  .server-grid dt { font-family: var(--mono); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); margin-bottom: 4px; }
+  .server-grid dd { margin: 0; font-family: var(--mono); font-size: 12px; color: var(--ink); word-break: break-all; }
+  .subhead { font-family: var(--mono); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); margin: 20px 0 10px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
+  .brand-row { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .logo-preview {
+    width: 64px; height: 64px; flex: none; border: 1px solid var(--line); border-radius: var(--radius);
+    display: grid; place-items: center; overflow: hidden; background: var(--paper); color: var(--black);
+    font-family: var(--mono); font-weight: 800; font-size: 18px; letter-spacing: .02em;
+  }
+  .logo-preview img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+  .brand-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .file-btn { position: relative; overflow: hidden; }
+  .file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .server-danger { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line-soft); }
+
+  /* Confirm */
+  .confirm-msg { color: var(--ink-dim); font-size: 14px; line-height: 1.55; margin: 0 0 4px; }
+
+  /* Toasts */
+  .toasts { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 70; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
+  .toast {
+    background: var(--paper); color: var(--black);
+    font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .04em;
+    padding: 10px 15px; border-radius: var(--radius);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .45);
+    animation: toastin .18s ease-out;
+  }
+  .toast.err { background: var(--danger); color: #fff; }
+  @keyframes toastin { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 900px) {
+    .kicker, .ip { display: none; }
+    .topbar .wrap { height: 62px; }
+  }
+  @media (max-width: 760px) {
+    .wrap { padding: 0 16px; }
+    .wordmark span { display: none; }
+    .meta { gap: 8px; }
+    .meta .btn { padding: 9px 11px; }
+    .lane-head { flex-wrap: wrap; }
+    .lane-tools { width: 100%; justify-content: flex-start; }
+    .team-row {
+      grid-template-columns: 12px minmax(0, 1fr) auto;
+      grid-template-areas:
+        "serve name mini"
+        "key key key";
+      row-gap: 9px;
+    }
+    .key { justify-content: flex-start; }
+    .pkey, .cmd { height: 36px; }
+    .pkey { min-width: 36px; }
+    .cell { height: 34px; }
+    .row2 { grid-template-columns: 1fr; }
+    .server-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .conn #connText { display: none; }
+    .conn-short { display: inline; }
+    .meta { gap: 6px; }
+    .brand { gap: 10px; }
+    .mark { width: 34px; height: 34px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+  }
+</style>
+</head>
+<body>
+<!--
+DIRECTION CONTRACT
+THESIS: A broadcast gallery control plane, not a generic admin dashboard – the on-air scorebug is the score display itself, echoed in miniature inside every court lane.
+OWN-WORLD: Matte broadcast hardware: sleeve #0E0C0A, ink #EFE9DA, 2px radius, hairline seams, tabular mono numerals; the scorebug's paper-on-ink cells reappear as the lane's score readout.
+STORY: An operator reads every court at a glance, scores with one tap, and trusts that the on-air bug matches the console.
+FIRST VIEWPORT: A sticky instrument topbar with racket mark, live server state and the primary "Match baru" action, then full-width court lanes; each lane pairs two team rows with paper score cells and an inline keypad.
+FORM: Pinned by the brief (no concept roll): the brief fixes both surfaces' palettes, materials, and typography.
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance.
+-->
+
+<div class="version-banner" id="versionBanner">Versi baru tersedia – muat ulang halaman ini.</div>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <rect x="4.6" y="2.4" width="14.8" height="14.2" rx="5.2"></rect>
+          <path d="M12 16.6V21.2"></path>
+          <circle cx="9" cy="7" r=".9" fill="currentColor" stroke="none"></circle>
+          <circle cx="12" cy="9.6" r=".9" fill="currentColor" stroke="none"></circle>
+          <circle cx="15" cy="7" r=".9" fill="currentColor" stroke="none"></circle>
+          <circle cx="9" cy="12.2" r=".9" fill="currentColor" stroke="none"></circle>
+          <circle cx="15" cy="12.2" r=".9" fill="currentColor" stroke="none"></circle>
+        </svg>
+      </span>
+      <span class="wordmark"><b>PADEL</b><span>Scorebug</span></span>
+      <span class="kicker">Gallery Control</span>
+    </div>
+    <div class="meta">
+      <span class="conn" id="conn" role="status" aria-live="polite"><i></i><span id="connText">Menghubungkan</span><span class="conn-short" id="connShort">ON</span></span>
+      <span class="ip mono" id="ipLabel">–</span>
+      <button class="btn small" id="serverBtn" type="button">Server</button>
+      <button class="btn primary" id="newMatchBtn" type="button">+ Match baru</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="section-head">
+    <h2>Lapangan</h2>
+    <span class="section-count mono" id="count">– / 8</span>
+  </div>
+
+  <div id="lanes" class="lanes"></div>
+
+  <div class="persist-warn" id="persistWarn">
+    <span aria-hidden="true">!</span> Penyimpanan gagal – perubahan hanya ada di memori. Periksa folder <span class="mono">data/</span>.
+  </div>
+
+  <footer class="footer">
+    <span id="footerLeft">Padel Scorebug v1.0.0</span>
+    <span>Server-authoritative · LAN tepercaya</span>
+  </footer>
+</main>
+
+<!-- Create match -->
+<dialog id="createDlg" aria-labelledby="createTitle">
+  <form class="sheet" id="createForm" method="dialog" novalidate>
+    <div class="sheet-head">
+      <div>
+        <h2 id="createTitle">Match baru</h2>
+        <p>Satu match untuk satu lapangan. Nama bisa dikoreksi kapan saja.</p>
+      </div>
+      <button class="x" type="button" data-close aria-label="Tutup">×</button>
+    </div>
+
+    <div class="chips-label">Pasangan terakhir</div>
+    <div class="chips" id="pairingChips"><span class="muted-note">Belum ada riwayat.</span></div>
+
+    <div class="row2">
+      <div class="field">
+        <label for="nameA">Nama tim A</label>
+        <input class="input" id="nameA" list="nameList" maxlength="40" autocomplete="off" placeholder="Pemain 1 / Pemain 2">
+      </div>
+      <div class="field">
+        <label for="nameB">Nama tim B</label>
+        <input class="input" id="nameB" list="nameList" maxlength="40" autocomplete="off" placeholder="Pemain 1 / Pemain 2">
+      </div>
+    </div>
+    <datalist id="nameList"></datalist>
+
+    <div class="field">
+      <label for="slugInput">Slug lapangan</label>
+      <input class="input mono" id="slugInput" maxlength="24" autocomplete="off" placeholder="match1" pattern="[a-z0-9][a-z0-9-]*">
+    </div>
+    <p class="hint">Kosongkan untuk otomatis (<span class="mono">matchN</span>). Hanya huruf kecil, angka, dan tanda hubung.</p>
+
+    <div class="sheet-actions">
+      <button class="btn" type="button" data-close>Batal</button>
+      <button class="btn primary" type="submit">Buat match</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Server -->
+<dialog id="serverDlg" aria-labelledby="serverTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div>
+        <h2 id="serverTitle">Server</h2>
+        <p>Kontrol proses dan brand global.</p>
+      </div>
+      <button class="x" type="button" data-close aria-label="Tutup">×</button>
+    </div>
+
+    <dl class="server-grid" id="serverGrid">
+      <div><dt>Versi</dt><dd id="sVer">–</dd></div>
+      <div><dt>Port</dt><dd id="sPort">–</dd></div>
+      <div><dt>IP LAN</dt><dd id="sIp">–</dd></div>
+      <div><dt>Uptime</dt><dd id="sUp">–</dd></div>
+      <div><dt>Lapangan</dt><dd id="sMatches">–</dd></div>
+      <div><dt>Proses</dt><dd id="sPid">–</dd></div>
+    </dl>
+
+    <div class="subhead">Brand global</div>
+    <div class="brand-row">
+      <div class="logo-preview" id="logoPreview">PS</div>
+      <div class="brand-actions">
+        <label class="btn small file-btn">Unggah logo
+          <input type="file" id="logoInput" accept="image/png,image/jpeg,image/svg+xml">
+        </label>
+        <button class="btn small danger" type="button" id="logoRemove">Hapus logo</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="handleInput">Watermark handle</label>
+      <input class="input mono" id="handleInput" maxlength="40" autocomplete="off" placeholder="@THEPADELGUY">
+    </div>
+    <p class="hint">Kosongkan untuk menyembunyikan watermark. Logo maksimal 200KB (PNG/JPEG/SVG aman).</p>
+    <div class="sheet-actions" style="justify-content:flex-start">
+      <button class="btn small" type="button" id="handleSave">Simpan handle</button>
+    </div>
+
+    <div class="server-danger">
+      <button class="btn small" type="button" id="restartBtn">Restart server</button>
+      <button class="btn small danger" type="button" id="stopBtn">Stop server</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Confirm -->
+<dialog id="confirmDlg" aria-labelledby="confirmTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div>
+        <h2 id="confirmTitle">Konfirmasi</h2>
+      </div>
+      <button class="x" type="button" data-close aria-label="Tutup">×</button>
+    </div>
+    <p class="confirm-msg" id="confirmMsg"></p>
+    <div class="sheet-actions">
+      <button class="btn" type="button" data-close>Batal</button>
+      <button class="btn danger" type="button" id="confirmYes">Ya, lanjut</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var APP_VER = '1.0.0';
+  var MAX_MATCHES = 8;
+  var POINTS = ['0', '15', '30', '40', 'AD'];
+
+  var lastRev = null;
+  var DATA = null;
+  var online = null;
+  var polling = false;
+  var pending = false;
+  var versionShown = false;
+  var confirmCb = null;
+  var lastActionAt = 0;
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function num(v) { return String(Number.isFinite(v) ? v : 0); }
+
+  function getJSON(url) {
+    return fetch(url, { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          var err = new Error(j.message || ('HTTP ' + r.status));
+          err.payload = j;
+          err.status = r.status;
+          throw err;
+        });
+      }
+      return r.json();
+    });
+  }
+  function sendJSON(url, body, method) {
+    return fetch(url, {
+      method: method || 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined,
+      cache: 'no-store'
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) {
+          var err = new Error(j.message || ('HTTP ' + r.status));
+          err.payload = j;
+          err.status = r.status;
+          throw err;
+        }
+        return j;
+      });
+    });
+  }
+
+  function toast(msg, isError) {
+    var box = $('#toasts');
+    var el = document.createElement('div');
+    el.className = 'toast' + (isError ? ' err' : '');
+    el.textContent = msg;
+    box.appendChild(el);
+    setTimeout(function () {
+      el.style.transition = 'opacity .2s ease';
+      el.style.opacity = '0';
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 220);
+    }, 2200);
+  }
+
+  function setOnline(v) {
+    if (online === v) return;
+    online = v;
+    var conn = $('#conn');
+    conn.classList.toggle('off', !v);
+    $('#connText').textContent = v ? 'Online' : 'Terputus';
+    var short = $('#connShort'); if (short) short.textContent = v ? 'ON' : 'OFF';
+  }
+
+  function checkVersion(v) {
+    if (!v || v === APP_VER || versionShown) return;
+    versionShown = true;
+    $('#versionBanner').classList.add('on');
+  }
+
+  /* ----------------------------- Polling ----------------------------- */
+
+  function poll(force) {
+    if (polling) { if (force) pending = true; return; }
+    polling = true;
+    var q = (!force && lastRev !== null) ? ('?rev=' + encodeURIComponent(lastRev)) : '';
+    getJSON('/api/matches' + q).then(function (j) {
+      setOnline(true);
+      if (j.appVer) checkVersion(j.appVer);
+      if (j.unchanged) return;
+      lastRev = j.rev;
+      DATA = j;
+      render();
+      if (j.persistError) $('#persistWarn').classList.add('on');
+      else $('#persistWarn').classList.remove('on');
+      if (j.brand) updateBrandPreview(j.brand);
+    }).catch(function (err) {
+      if (err && err.status === 0) setOnline(false);
+      else if (!err || !err.status) setOnline(false);
+      else setOnline(false);
+    }).then(function () {
+      polling = false;
+      if (pending) { pending = false; poll(true); }
+    });
+  }
+
+  /* ----------------------------- Render ----------------------------- */
+
+  function render() {
+    if (!DATA) return;
+    var matches = DATA.matches || [];
+    $('#count').textContent = matches.length + ' / ' + MAX_MATCHES;
+    renderHistory();
+    renderLanes(matches);
+  }
+
+  function pointKeys(m) {
+    var keys = m.tiebreak
+      ? [{ label: '+1', value: '__tb' }]
+      : ['0', '15', '30', '40'].concat(m.advantage ? ['AD'] : []);
+    return keys;
+  }
+
+  function teamRow(m, i) {
+    var team = i === 0
+      ? { name: m.teamA, games: m.gamesA, points: m.pointsA, tb: m.tbA }
+      : { name: m.teamB, games: m.gamesB, points: m.pointsB, tb: m.tbB };
+    var serving = m.serving === i;
+    var pointText = m.tiebreak ? num(team.tb) : team.points;
+    var fallback = i === 0 ? 'Tim A' : 'Tim B';
+    var nameHtml = team.name
+      ? esc(team.name)
+      : '<span class="empty">' + fallback + '</span>';
+
+    var keysHtml = '';
+    if (m.tiebreak) {
+      keysHtml = '<button class="pkey tb" type="button" data-act="tbpoint" data-team="' + i + '">+1</button>';
+    } else {
+      pointKeys(m).forEach(function (value) {
+        var active = team.points === value ? ' active' : '';
+        var wide = value === 'AD' ? ' live-ad' : '';
+        keysHtml += '<button class="pkey' + active + wide + '" type="button" data-act="point" data-team="' + i +
+          '" data-value="' + value + '">' + value + '</button>';
+      });
+    }
+
+    return '<div class="team-row' + (serving ? ' serving' : '') + '">' +
+      '<span class="serve" aria-label="' + (serving ? 'Serve' : '') + '"></span>' +
+      '<span class="team-name" title="' + esc(team.name || fallback) + '">' + nameHtml + '</span>' +
+      '<span class="mini">' +
+        '<span class="cell game" title="Game">' + num(team.games) + '</span>' +
+        '<span class="cell pt" title="Poin">' + esc(pointText) + '</span>' +
+      '</span>' +
+      '<span class="key">' + keysHtml +
+        '<button class="cmd" type="button" data-act="game" data-team="' + i + '">Game</button>' +
+        '<button class="cmd" type="button" data-act="set" data-team="' + i + '">Set</button>' +
+      '</span>' +
+    '</div>';
+  }
+
+  function phaseTag(m) {
+    if (m.phase === 'matchOver') return '<span class="phase-tag over">Match over</span>';
+    if (m.phase === 'setBreak') return '<span class="phase-tag">Set break</span>';
+    return '';
+  }
+
+  function laneHtml(m, index) {
+    var live = m.visible ? 'live' : '';
+    var statusText = m.visible ? 'LIVE' : 'HIDDEN';
+    var vmix = m.live ? '<span class="vmix"><i></i>vMix</span>' : '';
+    var setLine = (m.sets && m.sets.length)
+      ? '<span class="setscore">Set ' + num(m.setsA) + '–' + num(m.setsB) + '</span>'
+      : '';
+    return '<article class="lane" data-slug="' + esc(m.slug) + '">' +
+      '<div class="lane-head">' +
+        '<div class="lane-id">' +
+          '<span class="court">' + String(index + 1).padStart(2, '0') + '</span>' +
+          '<span class="badge ' + live + '">' + statusText + '</span>' +
+          vmix +
+          setLine +
+          phaseTag(m) +
+        '</div>' +
+        '<div class="lane-tools">' +
+          '<button class="tool" type="button" data-act="undo">Undo</button>' +
+          '<button class="tool" type="button" data-act="visible">' + (m.visible ? 'Hide' : 'Show') + '</button>' +
+          '<a class="tool" href="/' + encodeURIComponent(m.slug) + '/control">Konsol</a>' +
+          '<a class="tool" href="/' + encodeURIComponent(m.slug) + '" target="_blank" rel="noopener">Overlay</a>' +
+          '<button class="tool danger" type="button" data-act="delete">Hapus</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="lane-body"><div class="teams">' +
+        teamRow(m, 0) + teamRow(m, 1) +
+      '</div></div>' +
+    '</article>';
+  }
+
+  function renderLanes(matches) {
+    var host = $('#lanes');
+    if (!matches.length) {
+      host.innerHTML = '<div class="empty-state"><strong>Belum ada lapangan</strong>' +
+        '<p>Buat match pertama untuk mulai menilai dan menampilkan scorebug.</p>' +
+        '<button class="btn primary" type="button" data-open-create>+ Match baru</button></div>';
+      return;
+    }
+    host.innerHTML = matches.map(laneHtml).join('');
+  }
+
+  function renderHistory() {
+    if (!DATA) return;
+    var history = DATA.history || { pairings: [], names: [] };
+    var chips = $('#pairingChips');
+    if (chips) {
+      if (!history.pairings.length) {
+        chips.innerHTML = '<span class="muted-note">Belum ada riwayat pasangan.</span>';
+      } else {
+        chips.innerHTML = history.pairings.map(function (p, idx) {
+          var label = p[0] + ' / ' + p[1];
+          return '<button class="chip" type="button" data-pair="' + idx + '" title="' + esc(label) + '">' + esc(label) + '</button>';
+        }).join('');
+      }
+    }
+    var dl = $('#nameList');
+    if (dl) {
+      dl.innerHTML = (history.names || []).map(function (n) {
+        return '<option value="' + esc(n) + '"></option>';
+      }).join('');
+    }
+  }
+
+  function updateBrandPreview(brand) {
+    var prev = $('#logoPreview');
+    if (!prev) return;
+    if (brand && brand.logoUrl) {
+      if (prev.getAttribute('data-src') !== brand.logoUrl) {
+        prev.setAttribute('data-src', brand.logoUrl);
+        prev.innerHTML = '<img alt="Logo brand" src="' + esc(brand.logoUrl) + '">';
+      }
+    } else {
+      prev.removeAttribute('data-src');
+      prev.textContent = 'PS';
+    }
+    var handle = $('#handleInput');
+    if (handle && document.activeElement !== handle) {
+      handle.value = (brand && brand.handle) || '';
+    }
+  }
+
+  /* ----------------------------- Actions ----------------------------- */
+
+  function teamName(slug, team) {
+    if (!DATA) return team === 0 ? 'Tim A' : 'Tim B';
+    var m = (DATA.matches || []).filter(function (x) { return x.slug === slug; })[0];
+    if (!m) return team === 0 ? 'Tim A' : 'Tim B';
+    var n = team === 0 ? m.teamA : m.teamB;
+    return n || (team === 0 ? 'Tim A' : 'Tim B');
+  }
+
+  function doAction(slug, body, label, btn) {
+    var nowMs = Date.now();
+    if (nowMs - lastActionAt < 90) return;
+    lastActionAt = nowMs;
+    if (btn) btn.disabled = true;
+    sendJSON('/api/m/' + encodeURIComponent(slug) + '/state', body).then(function () {
+      toast(label);
+      poll(true);
+    }).catch(function (err) {
+      toast(err.message || 'Aksi gagal', true);
+      if (btn) btn.disabled = false;
+      poll(true);
+    });
+  }
+
+  $('#lanes').addEventListener('click', function (event) {
+    var createBtn = event.target.closest('[data-open-create]');
+    if (createBtn) { openCreate(); return; }
+    var btn = event.target.closest('[data-act]');
+    if (!btn) return;
+    var lane = btn.closest('[data-slug]');
+    if (!lane) return;
+    var slug = lane.getAttribute('data-slug');
+    var act = btn.getAttribute('data-act');
+    var team = Number(btn.getAttribute('data-team'));
+
+    if (act === 'point') {
+      var value = btn.getAttribute('data-value');
+      doAction(slug, { action: 'point', team: team, value: value }, 'Poin ' + value + ' · ' + teamName(slug, team), btn);
+    } else if (act === 'tbpoint') {
+      doAction(slug, { action: 'tbPoint', team: team }, 'Tie-break +1 · ' + teamName(slug, team), btn);
+    } else if (act === 'game') {
+      doAction(slug, { action: 'game', team: team }, 'Game · ' + teamName(slug, team), btn);
+    } else if (act === 'set') {
+      doAction(slug, { action: 'set', team: team }, 'Set dicatat · ' + teamName(slug, team), btn);
+    } else if (act === 'undo') {
+      doAction(slug, { action: 'undo' }, 'Undo', btn);
+    } else if (act === 'visible') {
+      doAction(slug, { action: 'visible' }, 'Overlay diubah', btn);
+    } else if (act === 'delete') {
+      ask('Hapus lapangan ' + slug + '? Skor dan riwayat undo-nya ikut hilang.', function () {
+        sendJSON('/api/m/' + encodeURIComponent(slug), null, 'DELETE').then(function () {
+          toast('Lapangan dihapus');
+          poll(true);
+        }).catch(function (err) {
+          toast(err.message || 'Gagal menghapus', true);
+        });
+      });
+    }
+  });
+
+  /* ----------------------------- Dialogs ----------------------------- */
+
+  function openDlg(dlg) {
+    if (typeof dlg.showModal === 'function') dlg.showModal();
+    else dlg.setAttribute('open', '');
+  }
+  function closeDlg(dlg) {
+    if (typeof dlg.close === 'function') dlg.close();
+    else dlg.removeAttribute('open');
+  }
+
+  document.addEventListener('click', function (event) {
+    var closer = event.target.closest('[data-close]');
+    if (closer) {
+      var dlg = closer.closest('dialog');
+      if (dlg) closeDlg(dlg);
+    }
+  });
+
+  function ask(msg, cb) {
+    $('#confirmMsg').textContent = msg;
+    confirmCb = cb;
+    openDlg($('#confirmDlg'));
+  }
+  $('#confirmYes').addEventListener('click', function () {
+    var cb = confirmCb;
+    confirmCb = null;
+    closeDlg($('#confirmDlg'));
+    if (cb) cb();
+  });
+
+  function openCreate() {
+    renderHistory();
+    var next = 1;
+    if (DATA && DATA.matches) {
+      while (DATA.matches.some(function (m) { return m.slug === 'match' + next; })) next += 1;
+    }
+    $('#slugInput').value = 'match' + next;
+    openDlg($('#createDlg'));
+    setTimeout(function () { $('#nameA').focus(); }, 40);
+  }
+
+  $('#newMatchBtn').addEventListener('click', openCreate);
+
+  $('#pairingChips').addEventListener('click', function (event) {
+    var chip = event.target.closest('[data-pair]');
+    if (!chip || !DATA) return;
+    var idx = Number(chip.getAttribute('data-pair'));
+    var pair = (DATA.history.pairings || [])[idx];
+    if (!pair) return;
+    $('#nameA').value = pair[0];
+    $('#nameB').value = pair[1];
+    $('#nameB').focus();
+  });
+
+  $('#createForm').addEventListener('submit', function (event) {
+    event.preventDefault();
+    var nameA = $('#nameA').value.trim();
+    var nameB = $('#nameB').value.trim();
+    var slug = $('#slugInput').value.trim();
+    if (!nameA || !nameB) {
+      toast('Isi kedua nama tim', true);
+      return;
+    }
+    var submit = $('#createForm').querySelector('[type="submit"]');
+    submit.disabled = true;
+    sendJSON('/api/match', { nameA: nameA, nameB: nameB, slug: slug }).then(function (j) {
+      toast('Match dibuat · ' + j.slug);
+      closeDlg($('#createDlg'));
+      $('#createForm').reset();
+      lastRev = null;
+      poll(true);
+    }).catch(function (err) {
+      toast(err.message || 'Gagal membuat match', true);
+    }).then(function () {
+      submit.disabled = false;
+    });
+  });
+
+  /* ----------------------------- Server dialog ----------------------------- */
+
+  function fmtUptime(sec) {
+    sec = Math.max(0, Math.floor(sec || 0));
+    var h = Math.floor(sec / 3600);
+    var m = Math.floor((sec % 3600) / 60);
+    var s = sec % 60;
+    if (h) return h + 'j ' + m + 'm';
+    if (m) return m + 'm ' + s + 'd';
+    return s + 'd';
+  }
+
+  function loadServer() {
+    getJSON('/api/server').then(function (j) {
+      $('#sVer').textContent = 'v' + j.appVer;
+      $('#sPort').textContent = String(j.port);
+      $('#sIp').textContent = (j.ips && j.ips.length)
+        ? j.ips.map(function (ip) { return ip + ':' + j.port; }).join(', ')
+        : 'localhost';
+      $('#sUp').textContent = fmtUptime(j.uptime);
+      $('#sMatches').textContent = j.matches + ' / ' + j.maxMatches;
+      $('#sPid').textContent = String(j.pid);
+      if (j.ips && j.ips.length) $('#ipLabel').textContent = j.ips[0];
+      else $('#ipLabel').textContent = 'localhost';
+      if (DATA && DATA.brand) updateBrandPreview(DATA.brand);
+    }).catch(function () {
+      $('#sVer').textContent = 'Terputus';
+    });
+  }
+
+  $('#serverBtn').addEventListener('click', function () {
+    openDlg($('#serverDlg'));
+    loadServer();
+  });
+
+  $('#handleSave').addEventListener('click', function () {
+    var handle = $('#handleInput').value;
+    sendJSON('/api/brand', { handle: handle }).then(function (j) {
+      toast('Handle disimpan');
+      if (DATA) DATA.brand = j.brand;
+      updateBrandPreview(j.brand);
+      poll(true);
+    }).catch(function (err) {
+      toast(err.message || 'Gagal menyimpan handle', true);
+    });
+  });
+
+  $('#logoInput').addEventListener('change', function (event) {
+    var file = event.target.files && event.target.files[0];
+    if (!file) return;
+    if (file.size > 200 * 1024) {
+      toast('Logo maksimal 200KB', true);
+      event.target.value = '';
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () {
+      sendJSON('/api/brand', { logoDataUrl: reader.result }).then(function (j) {
+        toast('Logo diperbarui');
+        if (DATA) DATA.brand = j.brand;
+        updateBrandPreview(j.brand);
+        poll(true);
+      }).catch(function (err) {
+        toast(err.message || 'Logo ditolak', true);
+      });
+    };
+    reader.onerror = function () { toast('Gagal membaca file', true); };
+    reader.readAsDataURL(file);
+    event.target.value = '';
+  });
+
+  $('#logoRemove').addEventListener('click', function () {
+    ask('Hapus logo brand dari semua overlay?', function () {
+      sendJSON('/api/brand/logo', null, 'DELETE').then(function (j) {
+        toast('Logo dihapus');
+        if (DATA) DATA.brand = j.brand;
+        updateBrandPreview(j.brand);
+        poll(true);
+      }).catch(function (err) {
+        toast(err.message || 'Gagal menghapus logo', true);
+      });
+    });
+  });
+
+  $('#restartBtn').addEventListener('click', function () {
+    ask('Restart server? Halaman akan kehilangan sambungan sebentar lalu pulih.', function () {
+      sendJSON('/api/server/restart', {}).then(function () {
+        toast('Server di-restart…');
+        setOnline(false);
+        setTimeout(function () { lastRev = null; poll(true); }, 1200);
+        setTimeout(function () { lastRev = null; poll(true); }, 2600);
+      }).catch(function (err) {
+        toast(err.message || 'Gagal restart', true);
+      });
+    });
+  });
+
+  $('#stopBtn').addEventListener('click', function () {
+    ask('Matikan server? Untuk menyalakan lagi, jalankan start-mac.command / start-windows.bat.', function () {
+      sendJSON('/api/server/shutdown', {}).then(function () {
+        setOnline(false);
+        toast('Server dimatikan');
+      }).catch(function () {
+        setOnline(false);
+        toast('Server dimatikan');
+      });
+    });
+  });
+
+  /* ----------------------------- Boot ----------------------------- */
+
+  poll(true);
+  setInterval(function () { poll(false); }, 800);
+  loadServer();
+  setInterval(loadServer, 5000);
+})();
+</script>
+</body>
+</html>
