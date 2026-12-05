@@ -3,7 +3,7 @@
 Scorebug siaran padel + konsol operator dalam satu proses Node tanpa dependency. Server-authoritative, berjalan penuh offline di LAN, dan menampilkan overlay transparan 1920×1080 untuk vMix/OBS.
 
 <p align="center">
-  <img src="docs/screenshots/scorebug-closeup.png" alt="Scorebug padel: logo, dua nama tim, kolom game dan poin, titik serve pink, handle @THEPADELGUY" width="100%">
+  <img src="docs/screenshots/scorebug-closeup.png" alt="Scorebug padel 96px: logo, dua nama tim, kolom game dan poin yang rapat mengikuti nama, titik serve pink, handle brand" width="100%">
 </p>
 
 <p align="center"><em>Scorebug di atas latar uji (latar teal adalah <code>?bg=1</code> khusus QA, bukan bagian produk).</em></p>
@@ -59,7 +59,7 @@ Pola sinkronisasi: **server-authoritative state, replicated by polling**. Overla
 - **Persistensi aman** — tulis atomik `matches.json.tmp → rename`, debounce 400ms, flush saat shutdown. JSON rusak dikarantina.
 - **Brand global** — satu logo + handle untuk semua overlay; upload PNG/JPEG/SVG dengan sanitasi dan cache-busting.
 - **Scorebug terang** — bar putih, sel angka hitam, hairline, titik serve pink, nama penuh yang mengecil otomatis (tanpa ellipsis), fallback logo blok aksen.
-- **Lower third** — overlay kiri-bawah dengan kicker, judul, subjudul, preset Tim A/Tim B/Match, logo brand; show/hide dari konsol maupun master, tersedia sebagai source terpisah atau gabungan.
+- **Lower third** — bar text-led kiri-bawah tanpa logo, garis aksen ink, kicker/judul/subjudul, preset Tim A/Tim B/Match; show/hide dari konsol maupun master, tersedia sebagai source terpisah atau gabungan.
 - **Opsi QA/operasional** — `?bg=1` (latar uji), `?sets=1` (titik set), `?shadow=0` (tanpa bayangan), `?lt=0` (scorebug saja).
 - **Nol dependency** — hanya modul bawaan Node; instalasi = copy folder; offline penuh.
 - **macOS + Windows** — launcher `start-mac.command` / `start-windows.bat`.
@@ -92,7 +92,7 @@ Konsol lapangan punya dua kartu tim besar: nama, blok poin raksasa, sub-sel game
   <img src="docs/screenshots/overlay.png" alt="Overlay 1920x1080: scorebug di 48,48 dan lower third di kiri-bawah, di atas latar uji" width="100%">
 </p>
 
-Scorebug diletakkan di `48,48`; lower third di kiri-bawah (`48px` dari kiri, `96px` dari bawah) saat `visible`. Latar teal di screenshot adalah `?bg=1` untuk QA; di vMix/OBS latarnya transparan.
+Scorebug 96px diletakkan di `48,48`; lebarnya mengikuti nama terpanjang (320–980px) sehingga celah nama–skor tidak melebar. Lower third text-led 96px ada di kiri-bawah (`48px` dari kiri, `96px` dari bawah) saat `visible`. Latar teal di screenshot adalah `?bg=1` untuk QA; di vMix/OBS latarnya transparan.
 
 ### Tie-break
 
@@ -105,10 +105,10 @@ Saat tie-break aktif, kolom poin menampilkan angka `tbPoints` (mis. 8–6), buka
 ### Lower third
 
 <p align="center">
-  <img src="docs/screenshots/lowerthird.png" alt="Lower third 1920x1080: bar putih dengan logo, kicker, judul, dan subjudul di kiri-bawah" width="100%">
+  <img src="docs/screenshots/lowerthird.png" alt="Lower third 1920x1080 text-led: bar putih tanpa logo, garis ink, kicker, judul, dan subjudul di kiri-bawah" width="100%">
 </p>
 
-Lower third tampil sebagai bar putih senada scorebug: blok logo, kicker mono, judul Barlow, dan subjudul. Bisa diambil sebagai source terpisah (`/<slug>/lowerthird`) atau ikut di halaman scorebug (`/<slug>`); gunakan `?lt=0` untuk scorebug saja.
+Lower third tampil sebagai bar putih text-led tanpa logo: garis aksen ink 3px, kicker mono, judul Barlow 28px, dan subjudul 14px. Lebarnya mengikuti teks (320–940px). Bisa diambil sebagai source terpisah (`/<slug>/lowerthird`) atau ikut di halaman scorebug (`/<slug>`); gunakan `?lt=0` untuk scorebug saja.
 
 <p align="center">
   <img src="docs/screenshots/controller-lt.png" alt="Dialog lower third di konsol: preset Tim A/Tim B/Match, field kicker/judul/subjudul, status, dan tombol tampilkan/sembunyikan" width="100%">
@@ -434,11 +434,11 @@ Tidak ada `.env`, database, atau dependency. State ada di `data/matches.json`, l
 Sistem visual terdokumentasi lengkap di [`DESIGN.md`](DESIGN.md) dan sidecar mesin [`.impeccable/design.json`](.impeccable/design.json).
 
 - **Konsol** — matte gelap (`#0E0C0A`), tinta bone (`#EFE9DA`), hairline, radius 2px, angka tabular.
-- **Scorebug** — bar putih `#FFFFFF`, teks `#0B0B0B`, sel angka hitam `#0B0B0B` dengan angka putih, hairline `#E8E8E8`, bayangan `0 6px 18px rgba(0,0,0,.22)`.
-- **Lower third** — bar putih senada scorebug di kiri-bawah; blok logo 132px, kicker mono, judul Barlow, subjudul; fade 180/140ms.
+- **Scorebug** — bar putih `#FFFFFF` 96px, teks `#0B0B0B`, sel angka hitam `#0B0B0B` dengan angka putih, hairline `#E8E8E8`, bayangan `0 4px 14px rgba(0,0,0,.20)`.
+- **Lower third** — bar putih text-led 96px di kiri-bawah, tanpa logo; garis aksen ink 3px, kicker mono, judul Barlow 28px, subjudul 14px; lebar mengikuti teks.
 - **Serve** — satu-satunya pemakaian pink `#FF2E93`; status LIVE/HIDDEN memakai ink/paper, bukan warna.
 - **Tipografi** — Barlow (nama/UI) + Spline Sans Mono (semua angka dan label). Self-host, offline.
-- **Gerak** — fade singkat dan press 1px; tanpa gradient, glass, atau animasi dekoratif.
+- **Gerak** — scorebug fade 180/160ms; lower third rise 10px + fade 220/160ms; press 1px; tanpa gradient/glass.
 
 ---
 

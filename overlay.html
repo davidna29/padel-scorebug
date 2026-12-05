@@ -20,57 +20,69 @@
     -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
   }
   body.bg-test { background: #24524C; }
-  body.no-shadow .bug { box-shadow: none !important; }
+  body.no-shadow .bug, body.no-shadow .lt { box-shadow: none !important; }
 
   .stage { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
   .stack { position: absolute; left: 48px; top: 48px; display: flex; flex-direction: column; align-items: flex-start; }
 
+  .measure {
+    position: absolute; left: -9999px; top: 0;
+    visibility: hidden; white-space: nowrap; pointer-events: none;
+  }
+
+  /* Scorebug: 96px, width driven by the longest name. */
   .bug {
     display: grid;
-    grid-template-columns: 120px minmax(0, 1fr) 74px 104px;
-    grid-template-rows: 60px 60px;
-    height: 120px;
-    width: 980px;
+    grid-template-columns: 96px minmax(0, 1fr) 60px 84px;
+    grid-template-rows: 48px 48px;
+    height: 96px;
+    width: 320px;
     background: #FFFFFF;
     border-radius: 2px;
     overflow: hidden;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, .22);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .20);
     font-family: "Barlow", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
     color: #0B0B0B;
+    opacity: 1; visibility: visible;
+    transition: opacity 180ms ease, visibility 0s linear 0s;
+  }
+  .bug.is-off {
+    opacity: 0; visibility: hidden;
+    transition: opacity 160ms ease, visibility 0s linear 160ms;
   }
 
   .logo-cell {
     grid-column: 1; grid-row: 1 / 3;
     position: relative;
     display: grid; place-items: center;
-    padding: 14px;
+    padding: 12px;
     background: #FFFFFF;
     border-right: 1px solid #E8E8E8;
   }
   .logo-cell img { width: 100%; height: 100%; object-fit: contain; display: block; }
   .logo-fallback {
-    position: absolute; inset: 14px;
+    position: absolute; inset: 12px;
     display: grid; place-items: center;
     background: #0B0B0B; color: #FFFFFF;
     border-radius: 2px;
-    font-weight: 800; font-size: 34px; letter-spacing: .04em;
+    font-weight: 800; font-size: 26px; letter-spacing: .04em;
   }
 
   .name-cell {
     grid-column: 2;
-    display: flex; align-items: center; gap: 9px;
-    padding: 0 22px; min-width: 0;
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 18px; min-width: 0;
     background: #FFFFFF; color: #0B0B0B;
   }
   .name-cell.a { grid-row: 1; border-bottom: 1px solid #E8E8E8; }
   .name-cell.b { grid-row: 2; }
 
-  .serve-dot { width: 9px; height: 9px; flex: none; border-radius: 50%; background: #FF2E93; opacity: 0; }
+  .serve-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: #FF2E93; opacity: 0; }
   .name-cell.serving .serve-dot { opacity: 1; }
 
   .name-text {
     flex: 0 1 auto; min-width: 0; max-width: 100%;
-    font-weight: 700; font-size: 28px; line-height: 1;
+    font-weight: 700; font-size: 24px; line-height: 1;
     letter-spacing: -.015em;
     white-space: nowrap; overflow: hidden;
   }
@@ -83,7 +95,7 @@
     background: #0B0B0B; color: #FFFFFF;
     display: grid; place-items: center;
     font-family: "Spline Sans Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-weight: 800; font-size: 32px; line-height: 1;
+    font-weight: 700; font-size: 26px; line-height: 1;
     font-variant-numeric: tabular-nums;
     letter-spacing: -.02em;
   }
@@ -93,70 +105,63 @@
   .game-cell.b, .pt-cell.b { grid-row: 2; }
 
   .handle {
-    margin-top: 12px; padding-left: 1px;
+    margin-top: 8px; padding-left: 1px;
     font-family: "Barlow", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
-    font-size: 18px; font-weight: 700; letter-spacing: .03em;
+    font-size: 15px; font-weight: 700; letter-spacing: .03em;
     color: #FFFFFF;
     text-shadow: 0 1px 3px rgba(0, 0, 0, .62), 0 0 10px rgba(0, 0, 0, .32);
     white-space: nowrap;
+    opacity: 1; visibility: visible;
+    transition: opacity 180ms ease, visibility 0s linear 0s;
+  }
+  .handle.is-off {
+    opacity: 0; visibility: hidden;
+    transition: opacity 160ms ease, visibility 0s linear 160ms;
   }
   .handle:empty { display: none; }
 
+  /* Lower third: text-led slim bar, no logo. */
   .lt {
     position: absolute; left: 48px; bottom: 96px;
-    display: grid; grid-template-columns: 132px minmax(0, 1fr);
-    width: 980px; height: 132px;
+    box-sizing: border-box;
+    display: flex; align-items: center; gap: 18px;
+    width: 320px; height: 96px; padding: 0 24px;
     background: #FFFFFF; color: #0B0B0B;
     border-radius: 2px; overflow: hidden;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, .22);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .20);
     font-family: "Barlow", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
-    opacity: 0; visibility: hidden;
-    transition: opacity 140ms ease, visibility 0s linear 140ms;
+    opacity: 0; visibility: hidden; transform: translateY(10px);
+    transition: opacity 160ms ease, transform 160ms ease, visibility 0s linear 160ms;
   }
   .lt.on {
-    opacity: 1; visibility: visible;
-    transition: opacity 180ms ease;
+    opacity: 1; visibility: visible; transform: translateY(0);
+    transition: opacity 220ms cubic-bezier(.22, 1, .36, 1), transform 220ms cubic-bezier(.22, 1, .36, 1);
   }
-  .lt-logo {
-    position: relative;
-    display: grid; place-items: center;
-    padding: 14px;
-    background: #FFFFFF;
-    border-right: 1px solid #E8E8E8;
-  }
-  .lt-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
-  .lt-fallback {
-    position: absolute; inset: 14px;
-    display: grid; place-items: center;
-    background: #0B0B0B; color: #FFFFFF;
-    border-radius: 2px;
-    font-weight: 800; font-size: 32px; letter-spacing: .04em;
-  }
+  .lt-rule { width: 3px; height: 44px; flex: none; background: #0B0B0B; }
   .lt-body {
     display: flex; flex-direction: column; justify-content: center;
-    gap: 4px; min-width: 0; padding: 14px 24px;
+    flex: 1 1 auto; gap: 3px; min-width: 0;
   }
   .lt-kicker {
     display: none;
     font-family: "Spline Sans Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 11px; font-weight: 600; letter-spacing: .16em;
+    font-size: 10px; font-weight: 600; letter-spacing: .16em;
     text-transform: uppercase; color: #0B0B0B;
     white-space: nowrap; overflow: hidden;
   }
   .lt-title {
     display: none;
-    font-size: 34px; font-weight: 800; line-height: 1.02;
+    font-size: 28px; font-weight: 800; line-height: 1.02;
     letter-spacing: -.025em; color: #0B0B0B;
     white-space: nowrap; overflow: hidden;
   }
   .lt-sub {
     display: none;
-    font-size: 18px; font-weight: 500; line-height: 1.1;
+    font-size: 14px; font-weight: 500; line-height: 1.1;
     letter-spacing: -.005em; color: rgba(11, 11, 11, .68);
     white-space: nowrap; overflow: hidden;
   }
   .lt-kicker.on, .lt-title.on, .lt-sub.on { display: block; }
-  body.no-shadow .lt { box-shadow: none !important; }
 
   .gone {
     display: none;
@@ -174,18 +179,18 @@
   .gone a { display: inline-block; padding: 9px 13px; background: #EFE9DA; color: #0B0B0B; text-decoration: none; border-radius: 2px; font-family: "Spline Sans Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 
   @media (prefers-reduced-motion: reduce) {
-    * { transition-duration: .001ms !important; }
+    *, *::before, *::after { transition-duration: .001ms !important; transition-delay: 0s !important; }
   }
 </style>
 </head>
 <body>
 <!--
 DIRECTION CONTRACT
-THESIS: A physical broadcast scorebug – a crisp white bar that sits over live video, with the score in black-outlined cells, not a web widget.
-OWN-WORLD: White #FFFFFF bar, ink #0B0B0B text, black number cells with white numerals, #E8E8E8 hairlines, a 120px logo plate, a single pink serve dot, and a whisper of cast shadow.
-STORY: A viewer reads both teams, the current game and point, and who is serving in a single glance; the operator's console keeps it true.
-FIRST VIEWPORT: At 48,48 on a 1920×1080 transparent field: logo plate, two full team names, and two black numeric columns (game, point).
-FORM: Pinned by the brief (no concept roll): the scorebug's palette, proportions, and material are fixed.
+THESIS: A crisp 96px broadcast scorebug whose width follows the longest name, plus a text-led lower third with no logo — both paper-on-ink, not web widgets.
+OWN-WORLD: White #FFFFFF bar, ink #0B0B0B text, black number cells with white numerals, #E8E8E8 hairlines, a single pink serve dot, a 3px ink lower-third rule, and a whisper of cast shadow.
+STORY: A viewer reads both teams, the current game and point, and who is serving; the lower third adds round/name context without a second logo.
+FIRST VIEWPORT: At 48,48: 96px scorebug, name column measured to the longest name, game 60px, point 84px. Lower third at 48px left / 96px bottom, text-led, no logo.
+FORM: The established broadcast-hardware world, tightened: content-width bars, short fade/rise motion, no decorative color.
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance.
 -->
 
@@ -216,9 +221,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   </div>
 
   <div class="lt" id="lt" aria-live="polite">
-    <div class="lt-logo" id="ltLogoCell">
-      <div class="lt-fallback" id="ltLogoFallback">PS</div>
-    </div>
+    <div class="lt-rule" aria-hidden="true"></div>
     <div class="lt-body">
       <div class="lt-kicker" id="ltKicker"></div>
       <div class="lt-title" id="ltTitle"></div>
@@ -234,11 +237,13 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   </div>
 </div>
 
+<span class="measure" id="measure" aria-hidden="true"></span>
+
 <script>
 (function () {
   'use strict';
 
-  var APP_VER = '1.1.0';
+  var APP_VER = '1.2.0';
   var slug = decodeURIComponent(location.pathname.replace(/^\/+/, '').replace(/\/+$/, ''));
   var params = new URLSearchParams(location.search);
   var showSets = params.get('sets') === '1';
@@ -246,6 +251,9 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
   if (params.get('shadow') === '0') document.body.classList.add('no-shadow');
   if (params.get('bg') === '1') document.body.classList.add('bg-test');
+
+  var FONT_SANS = '"Barlow", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+  var FONT_MONO = '"Spline Sans Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace';
 
   var lastRev = null;
   var MATCH = null;
@@ -260,11 +268,9 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   var logoImg = null;
   var logoFallback = $('logoFallback');
   var handleEl = $('handle');
+  var measureEl = $('measure');
 
   var ltEl = $('lt');
-  var ltLogoCell = $('ltLogoCell');
-  var ltLogoImg = null;
-  var ltLogoFallback = $('ltLogoFallback');
   var ltKickerEl = $('ltKicker');
   var ltTitleEl = $('ltTitle');
   var ltSubEl = $('ltSub');
@@ -277,8 +283,22 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   function num(v) { return String(Number.isFinite(v) ? v : 0); }
 
   function hideBug() {
-    bugEl.style.display = 'none';
-    handleEl.style.display = 'none';
+    bugEl.classList.add('is-off');
+    handleEl.classList.add('is-off');
+  }
+  function showBug() {
+    bugEl.classList.remove('is-off');
+    handleEl.classList.remove('is-off');
+  }
+
+  function textWidth(text, size, weight, family, spacing) {
+    if (!measureEl) return 0;
+    measureEl.style.fontFamily = family;
+    measureEl.style.fontSize = size + 'px';
+    measureEl.style.fontWeight = String(weight);
+    measureEl.style.letterSpacing = spacing || '0';
+    measureEl.textContent = String(text == null ? '' : text);
+    return Math.ceil(measureEl.getBoundingClientRect().width);
   }
 
   function poll(force) {
@@ -356,34 +376,11 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   }
 
   function fitName(el) {
-    el.style.fontSize = '28px';
-    var size = 28;
-    // Shrink until the full name fits; never truncate with an ellipsis.
-    while (el.scrollWidth > el.clientWidth + 1 && size > 12) {
+    el.style.fontSize = '24px';
+    var size = 24;
+    while (el.scrollWidth > el.clientWidth + 1 && size > 14) {
       size -= 1;
       el.style.fontSize = size + 'px';
-    }
-  }
-
-  function setLtLogo(url) {
-    if (url) {
-      if (!ltLogoImg) {
-        ltLogoImg = document.createElement('img');
-        ltLogoImg.alt = '';
-        ltLogoCell.insertBefore(ltLogoImg, ltLogoCell.firstChild);
-      }
-      if (ltLogoImg.getAttribute('data-src') !== url) {
-        ltLogoImg.setAttribute('data-src', url);
-        ltLogoImg.src = url;
-      }
-      ltLogoImg.style.display = 'block';
-      ltLogoFallback.style.display = 'none';
-    } else {
-      if (ltLogoImg && ltLogoImg.parentNode) {
-        ltLogoImg.parentNode.removeChild(ltLogoImg);
-        ltLogoImg = null;
-      }
-      ltLogoFallback.style.display = 'grid';
     }
   }
 
@@ -415,40 +412,43 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       return;
     }
 
-    setLtLogo(BRAND && BRAND.logoUrl);
     var kicker = setLtLine(ltKickerEl, lt.kicker);
     var title = setLtLine(ltTitleEl, lt.title);
     var sub = setLtLine(ltSubEl, lt.subtitle);
 
-    var longest = Math.max(kicker.length, title.length, sub.length, 10);
-    var width = Math.max(780, Math.min(1100, 420 + longest * 13));
+    var maxText = Math.max(
+      textWidth(kicker, 10, 600, FONT_MONO, '0.16em'),
+      textWidth(title, 28, 800, FONT_SANS, '-0.025em'),
+      textWidth(sub, 14, 500, FONT_SANS, '-0.005em')
+    );
+    // 24px padding each side + 3px rule + 18px gap = 69px of chrome.
+    var width = Math.max(320, Math.min(940, 69 + maxText));
     ltEl.style.width = Math.round(width) + 'px';
     ltEl.classList.add('on');
 
-    fitLt(ltKickerEl, 11, 9);
-    fitLt(ltTitleEl, 34, 16);
-    fitLt(ltSubEl, 18, 12);
+    fitLt(ltKickerEl, 10, 8);
+    fitLt(ltTitleEl, 28, 16);
+    fitLt(ltSubEl, 14, 10);
   }
 
   function render() {
     if (!MATCH) return;
     var m = MATCH;
 
-    if (!m.visible) {
-      hideBug();
-    } else {
-      bugEl.style.display = 'grid';
-      handleEl.style.display = (BRAND && BRAND.handle) ? 'block' : 'none';
-    }
+    if (!m.visible) hideBug();
+    else showBug();
+
     handleEl.textContent = (BRAND && BRAND.handle) ? BRAND.handle : '';
     setLogo(BRAND && BRAND.logoUrl);
 
     var tb = !!m.tiebreak;
+    var names = [];
 
     for (var i = 0; i < 2; i += 1) {
       var t = m.teams[i];
       var fallback = i === 0 ? 'TIM A' : 'TIM B';
       var name = (t.name || fallback);
+      names.push(name);
       els[i].name.textContent = name;
       els[i].game.textContent = num(t.games);
       els[i].pt.textContent = tb ? num(t.tbPoints) : t.points;
@@ -456,16 +456,38 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       setSetsDots(i, m.setsWon ? m.setsWon[i] : 0);
     }
 
-    // Bar width follows the longest name within the brief's 780–1100 range.
-    var longest = Math.max(els[0].name.textContent.length, els[1].name.textContent.length, 8);
-    var width = Math.max(780, Math.min(1100, 372 + longest * 14.5));
+    // Width follows the longest name; the score columns stay aligned.
+    // 52px = serve dot (8) + gap (8) + name-cell padding (36).
+    var maxName = Math.max(
+      textWidth(names[0], 24, 700, FONT_SANS, '-0.015em'),
+      textWidth(names[1], 24, 700, FONT_SANS, '-0.015em')
+    );
+    var nameCol = maxName + 52 + (showSets ? 40 : 0);
+    var width = Math.max(320, Math.min(980, 96 + nameCol + 60 + 84));
     bugEl.style.width = Math.round(width) + 'px';
 
-    // Layout is final now; fit both names.
     fitName(els[0].name);
     fitName(els[1].name);
 
     renderLowerThird();
+  }
+
+  function startPolling() {
+    poll(true);
+    setInterval(function () { poll(false); }, 300);
+  }
+
+  function boot() {
+    if (document.fonts && document.fonts.load) {
+      Promise.all([
+        document.fonts.load('700 24px "Barlow"'),
+        document.fonts.load('800 28px "Barlow"'),
+        document.fonts.load('500 14px "Barlow"'),
+        document.fonts.load('600 10px "Spline Sans Mono"')
+      ]).catch(function () { /* fallback */ }).then(startPolling);
+    } else {
+      startPolling();
+    }
   }
 
   if (!slug) {
@@ -473,8 +495,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     ltEl.classList.remove('on');
     $('gone').classList.add('on');
   } else {
-    poll(true);
-    setInterval(function () { poll(false); }, 300);
+    boot();
   }
 })();
 </script>

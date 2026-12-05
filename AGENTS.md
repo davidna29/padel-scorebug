@@ -31,8 +31,8 @@ Or double-click `start-mac.command` / `start-windows.bat`. Both open the master 
 | `score.js` | Score transition engine (points, games, sets, tie-break, format, reset) |
 | `master.html` | Control plane: all courts, create/delete, mini scoring, brand, server |
 | `controller.html` | Per-court operator console: giant point block, keypad, undo |
-| `overlay.html` | Transparent 1920×1080 scorebug at 48,48 + lower third (auto when visible; `?lt=0` suppresses) |
-| `lowerthird.html` | Lower-third-only source at 48px left / 96px bottom |
+| `overlay.html` | Transparent 1920×1080 96px scorebug at 48,48 (width follows longest name) + text-led lower third (auto when visible; `?lt=0` suppresses) |
+| `lowerthird.html` | Text-led lower-third-only source at 48px left / 96px bottom; 96px tall, no logo |
 | `data/matches.json` | Runtime state (atomic writes, debounced 400ms) |
 | `data/brand.<ext>` | Uploaded global logo (PNG/JPEG/SVG) |
 | `fonts/` | Self-hosted woff2 files |
@@ -86,9 +86,11 @@ Failure matrix to preserve: corrupt JSON quarantine, read-only `data/` → `pers
 - `EADDRINUSE` exits with a friendly message; kill the old PID before restarting.
 - Master uses a shared `.mono` token but the point-button class is `.pkey`, not `.pt` (`.pt` is the point cell). Keep that distinction; it is deliberate.
 - Overlay routing: `/<slug>` shows scorebug + lower third when visible; `?lt=0` is scorebug only; `/<slug>/lowerthird` is lower third only. Do not run both modes for the same court or the LT appears twice.
-- Lower third polls with `?view=lowerthird` and must not set `lastOverlaySeen` (that flag is the scorebug's vMix marker).
+- Lower third polls with `?view=lowerthird` and must not set `lastOverlaySeen` (that flag is the scorebug's vMix marker). It has no logo; the brand logo plate belongs to the scorebug only.
+- Scorebug and lower-third widths are measured, not `1fr`: wait for `document.fonts.ready`/`fonts.load` before measuring or the fallback font will pick the width.
+- Keep the scorebug name column measured to the longest name; a flexible `1fr` name column reintroduces the empty gap the redesign removed.
 - Debug/QA query flags on the overlay: `?bg=1` (teal test ground), `?sets=1` (show set-won dots), `?shadow=0` (disable cast shadow). These are not product defaults.
 
 ## Design
 
-Read `DESIGN.md` before changing any surface. The visual world is pinned by the product brief: matte console (`#0E0C0A`/`#EFE9DA`, neutral status, 2px radius), light scorebug (`#FFFFFF` bar, `#0B0B0B` cells, `#E8E8E8` hairlines) and a matching light lower third, pink `#FF2E93` for serve only, Barlow + Spline Sans Mono. No gradients, glass, or decorative color. `PRODUCT.md` owns product truth; `DESIGN.md` owns the system.
+Read `DESIGN.md` before changing any surface. The visual world is pinned by the product brief: matte console (`#0E0C0A`/`#EFE9DA`, neutral status, 2px radius), a 96px light scorebug whose width follows the longest name (`#FFFFFF` bar, `#0B0B0B` cells, `#E8E8E8` hairlines), and a text-led 96px lower third with no logo, pink `#FF2E93` for serve only, Barlow + Spline Sans Mono. No gradients, glass, or decorative color. `PRODUCT.md` owns product truth; `DESIGN.md` owns the system.

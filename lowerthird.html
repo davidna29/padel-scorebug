@@ -24,58 +24,48 @@
 
   .stage { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
 
+  .measure {
+    position: absolute; left: -9999px; top: 0;
+    visibility: hidden; white-space: nowrap; pointer-events: none;
+  }
+
   .lt {
     position: absolute; left: 48px; bottom: 96px;
-    display: grid; grid-template-columns: 132px minmax(0, 1fr);
-    width: 980px; height: 132px;
+    box-sizing: border-box;
+    display: flex; align-items: center; gap: 18px;
+    width: 320px; height: 96px; padding: 0 24px;
     background: #FFFFFF; color: #0B0B0B;
     border-radius: 2px; overflow: hidden;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, .22);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .20);
     font-family: "Barlow", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
-    opacity: 0; visibility: hidden;
-    transition: opacity 140ms ease, visibility 0s linear 140ms;
+    opacity: 0; visibility: hidden; transform: translateY(10px);
+    transition: opacity 160ms ease, transform 160ms ease, visibility 0s linear 160ms;
   }
   .lt.on {
-    opacity: 1; visibility: visible;
-    transition: opacity 180ms ease;
+    opacity: 1; visibility: visible; transform: translateY(0);
+    transition: opacity 220ms cubic-bezier(.22, 1, .36, 1), transform 220ms cubic-bezier(.22, 1, .36, 1);
   }
-
-  .lt-logo {
-    position: relative;
-    display: grid; place-items: center;
-    padding: 14px;
-    background: #FFFFFF;
-    border-right: 1px solid #E8E8E8;
-  }
-  .lt-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
-  .lt-fallback {
-    position: absolute; inset: 14px;
-    display: grid; place-items: center;
-    background: #0B0B0B; color: #FFFFFF;
-    border-radius: 2px;
-    font-weight: 800; font-size: 32px; letter-spacing: .04em;
-  }
-
+  .lt-rule { width: 3px; height: 44px; flex: none; background: #0B0B0B; }
   .lt-body {
     display: flex; flex-direction: column; justify-content: center;
-    gap: 4px; min-width: 0; padding: 14px 24px;
+    flex: 1 1 auto; gap: 3px; min-width: 0;
   }
   .lt-kicker {
     display: none;
     font-family: "Spline Sans Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 11px; font-weight: 600; letter-spacing: .16em;
+    font-size: 10px; font-weight: 600; letter-spacing: .16em;
     text-transform: uppercase; color: #0B0B0B;
     white-space: nowrap; overflow: hidden;
   }
   .lt-title {
     display: none;
-    font-size: 34px; font-weight: 800; line-height: 1.02;
+    font-size: 28px; font-weight: 800; line-height: 1.02;
     letter-spacing: -.025em; color: #0B0B0B;
     white-space: nowrap; overflow: hidden;
   }
   .lt-sub {
     display: none;
-    font-size: 18px; font-weight: 500; line-height: 1.1;
+    font-size: 14px; font-weight: 500; line-height: 1.1;
     letter-spacing: -.005em; color: rgba(11, 11, 11, .68);
     white-space: nowrap; overflow: hidden;
   }
@@ -97,26 +87,24 @@
   .gone a { display: inline-block; padding: 9px 13px; background: #EFE9DA; color: #0B0B0B; text-decoration: none; border-radius: 2px; font-family: "Spline Sans Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 
   @media (prefers-reduced-motion: reduce) {
-    * { transition-duration: .001ms !important; }
+    *, *::before, *::after { transition-duration: .001ms !important; transition-delay: 0s !important; }
   }
 </style>
 </head>
 <body>
 <!--
 DIRECTION CONTRACT
-THESIS: The lower third is the scorebug's paper language moved to the bottom of the frame — a white broadcast bar with a black logo plate, not a social-media caption.
-OWN-WORLD: White #FFFFFF bar, ink #0B0B0B text, hairline #E8E8E8, 2px radius, Barlow title + Spline Sans Mono kicker, one soft cast shadow.
-STORY: A viewer learns who is on court, in which round, from a single lower-third read; the operator can show and hide it without touching the score.
-FIRST VIEWPORT: At 48px from the left and 96px from the bottom on a transparent 1920×1080 field: logo plate, kicker, title, subtitle.
-FORM: The established broadcast-hardware world, extended; no new identity.
+THESIS: The lower third is now a text-led broadcast bar — no logo, a single ink rule, and a clear kicker/title/subtitle hierarchy.
+OWN-WORLD: White #FFFFFF bar, ink #0B0B0B text, 3px ink rule, 2px radius, Barlow title + Spline Sans Mono kicker, one soft cast shadow.
+STORY: A viewer learns who is on court and in which round from a calm lower-third read; the operator can show and hide it without touching the score.
+FIRST VIEWPORT: At 48px from the left and 96px from the bottom on a transparent 1920×1080 field: a 96px text-led bar, 420–940px wide, with a short ink rule.
+FORM: The established broadcast-hardware world, tightened; no logo in the lower third.
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance.
 -->
 
 <div class="stage">
   <div class="lt" id="lt" aria-live="polite">
-    <div class="lt-logo" id="logoCell">
-      <div class="lt-fallback" id="logoFallback">PS</div>
-    </div>
+    <div class="lt-rule" aria-hidden="true"></div>
     <div class="lt-body">
       <div class="lt-kicker" id="ltKicker"></div>
       <div class="lt-title" id="ltTitle"></div>
@@ -132,11 +120,13 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   </div>
 </div>
 
+<span class="measure" id="measure" aria-hidden="true"></span>
+
 <script>
 (function () {
   'use strict';
 
-  var APP_VER = '1.1.0';
+  var APP_VER = '1.2.0';
   var slug = '';
   try {
     var m = location.pathname.match(/^\/([^/]+)\/lowerthird\/?$/);
@@ -147,42 +137,29 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   if (params.get('shadow') === '0') document.body.classList.add('no-shadow');
   if (params.get('bg') === '1') document.body.classList.add('bg-test');
 
+  var FONT_SANS = '"Barlow", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+  var FONT_MONO = '"Spline Sans Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+
   var lastRev = null;
   var MATCH = null;
-  var BRAND = null;
   var polling = false;
   var pending = false;
 
   var $ = function (id) { return document.getElementById(id); };
   var ltEl = $('lt');
-  var logoCell = $('logoCell');
-  var logoImg = null;
-  var logoFallback = $('logoFallback');
+  var measureEl = $('measure');
   var kickerEl = $('ltKicker');
   var titleEl = $('ltTitle');
   var subEl = $('ltSub');
 
-  function setLogo(url) {
-    if (url) {
-      if (!logoImg) {
-        logoImg = document.createElement('img');
-        logoImg.id = 'logoImg';
-        logoImg.alt = '';
-        logoCell.insertBefore(logoImg, logoCell.firstChild);
-      }
-      if (logoImg.getAttribute('data-src') !== url) {
-        logoImg.setAttribute('data-src', url);
-        logoImg.src = url;
-      }
-      logoImg.style.display = 'block';
-      logoFallback.style.display = 'none';
-    } else {
-      if (logoImg && logoImg.parentNode) {
-        logoImg.parentNode.removeChild(logoImg);
-        logoImg = null;
-      }
-      logoFallback.style.display = 'grid';
-    }
+  function textWidth(text, size, weight, family, spacing) {
+    if (!measureEl) return 0;
+    measureEl.style.fontFamily = family;
+    measureEl.style.fontSize = size + 'px';
+    measureEl.style.fontWeight = String(weight);
+    measureEl.style.letterSpacing = spacing || '0';
+    measureEl.textContent = String(text == null ? '' : text);
+    return Math.ceil(measureEl.getBoundingClientRect().width);
   }
 
   function fit(el, base, min) {
@@ -211,19 +188,23 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       return;
     }
 
-    setLogo(BRAND && BRAND.logoUrl);
     var kicker = setLine(kickerEl, lt.kicker);
     var title = setLine(titleEl, lt.title);
     var sub = setLine(subEl, lt.subtitle);
 
-    var longest = Math.max(kicker.length, title.length, sub.length, 10);
-    var width = Math.max(780, Math.min(1100, 420 + longest * 13));
+    var maxText = Math.max(
+      textWidth(kicker, 10, 600, FONT_MONO, '0.16em'),
+      textWidth(title, 28, 800, FONT_SANS, '-0.025em'),
+      textWidth(sub, 14, 500, FONT_SANS, '-0.005em')
+    );
+    // 24px padding each side + 3px rule + 18px gap = 69px of chrome.
+    var width = Math.max(320, Math.min(940, 69 + maxText));
     ltEl.style.width = Math.round(width) + 'px';
     ltEl.classList.add('on');
 
-    fit(kickerEl, 11, 9);
-    fit(titleEl, 34, 16);
-    fit(subEl, 18, 12);
+    fit(kickerEl, 10, 8);
+    fit(titleEl, 28, 16);
+    fit(subEl, 14, 10);
   }
 
   function poll(force) {
@@ -252,7 +233,6 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
         if (j.unchanged) return;
         lastRev = j.rev;
         MATCH = j.match;
-        BRAND = j.brand || { handle: '' };
         $('gone').classList.remove('on');
         render();
       })
@@ -269,12 +249,28 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       });
   }
 
+  function startPolling() {
+    poll(true);
+    setInterval(function () { poll(false); }, 300);
+  }
+
+  function boot() {
+    if (document.fonts && document.fonts.load) {
+      Promise.all([
+        document.fonts.load('800 28px "Barlow"'),
+        document.fonts.load('500 14px "Barlow"'),
+        document.fonts.load('600 10px "Spline Sans Mono"')
+      ]).catch(function () { /* fallback */ }).then(startPolling);
+    } else {
+      startPolling();
+    }
+  }
+
   if (!slug) {
     ltEl.style.display = 'none';
     $('gone').classList.add('on');
   } else {
-    poll(true);
-    setInterval(function () { poll(false); }, 300);
+    boot();
   }
 })();
 </script>

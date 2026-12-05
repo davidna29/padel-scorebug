@@ -2,7 +2,7 @@
 
 ## Status
 
-Implemented, verified, documented. Version **1.1.0** adds a per-court lower third. The product brief is `scoreboardpadel.md`; product truth is `PRODUCT.md`; the visual system is `DESIGN.md`. A fresh runtime starts with one empty `match1`; `data/` is gitignored and the screenshots are local QA evidence.
+Implemented, verified, documented. Version **1.2.0** tightens the scorebug to 96px with content-driven width and redesigns the lower third as a text-led bar with no logo. The product brief is `scoreboardpadel.md`; product truth is `PRODUCT.md`; the visual system is `DESIGN.md`. A fresh runtime starts with one empty `match1`; `data/` is gitignored and the screenshots are local QA evidence.
 
 - Server: `server.js` (zero dependencies)
 - Engine: `score.js`
@@ -16,8 +16,8 @@ Implemented, verified, documented. Version **1.1.0** adds a per-court lower thir
 
 - Multi-match master at `/` with create/delete, per-team mini point keypads, Game/Set, Undo, Show/Hide, console/overlay links, set score, phase, and vMix-seen marker.
 - Per-court console at `/<slug>/control` with two giant team cards (paper point block, game/set sub-cells), large keypad, serve pills, Game/Set, full-width Undo, tie-break, names, format, visibility, and reset/reset-all.
-- Transparent 1920×1080 overlay at `/<slug>` at 48,48: 120px white bar, 120px logo plate with safe fallback, full names with auto-shrink, black game/point cells, pink serve dot, optional handle, optional set-won dots, optional shadow.
-- Per-court lower third at the bottom-left (`48px` left, `96px` bottom, `132px` tall): logo plate, mono kicker, Barlow title, subtitle. Source at `/<slug>/lowerthird`; combined with the scorebug on `/<slug>` (auto when visible) with `?lt=0` to suppress. Console dialog with Tim A/Tim B/Match presets; master badge + toggle. Title required; content sanitized; not part of score undo.
+- Transparent 1920×1080 overlay at `/<slug>` at 48,48: 96px white bar, 96px logo plate with safe fallback, name column measured to the longest name (320–980px), 24px names with auto-shrink, 60/84px black game/point cells, pink serve dot, optional handle, optional set-won dots, optional shadow.
+- Per-court lower third at the bottom-left (`48px` left, `96px` bottom, `96px` tall, 320–940px wide): a 3px ink rule, mono kicker, Barlow 800 28px title, Barlow 500 14px subtitle, no logo. Source at `/<slug>/lowerthird`; combined with the scorebug on `/<slug>` (auto when visible) with `?lt=0` to suppress. Console dialog with Tim A/Tim B/Match presets; master badge + toggle. Title required; content sanitized; not part of score undo.
 - Global brand upload (PNG/JPEG/sanitized SVG, ≤200KB) with hash-cache-busted `/brand/logo?v=`; handle watermark.
 - Server endpoints: matches summary, per-match GET/POST, create, delete, brand, logo, server info, shutdown, restart.
 - Atomic persistence with 400ms debounce and exit flush; corrupt-file quarantine; `persistError` surfaced to clients.
@@ -28,7 +28,7 @@ Implemented, verified, documented. Version **1.1.0** adds a per-court lower thir
 - Max 8 courts; the 9th returns `409 match_limit`.
 - Set-won dots on the scorebug default off; enable with `?sets=1`.
 - Deleting the last remaining match is rejected with `409 last_match` (not auto-replaced).
-- Lower third uses the scorebug's light paper language, is per court, and is available as a separate source or combined with the scorebug.
+- Lower third uses the scorebug's light paper language, is text-led without a logo, is per court, and is available as a separate source or combined with the scorebug.
 
 ## Verification performed
 
@@ -60,12 +60,14 @@ Implemented, verified, documented. Version **1.1.0** adds a per-court lower thir
 - `/<slug>` now always includes the lower third when `visible`; `?lt=0` is the escape hatch for a scorebug-only source. Do not run `/<slug>` and `/<slug>/lowerthird` together for the same court or the LT appears twice.
 - `visible` and `lowerThird` update state without pushing an undo snapshot; Undo is score-only. This also fixes the old behavior where show/hide consumed a no-op undo slot.
 - The lower third polls with `?view=lowerthird` and does not touch `lastOverlaySeen`; the combined page still marks the scorebug live.
+- Scorebug and lower-third widths are measured with a hidden `.measure` element; the pages wait for `document.fonts.load` before the first poll so the measurement uses Barlow/Spline, not a fallback font.
+- Scorebug Hide/Show uses `.is-off` opacity/visibility (fade), not `display:none`; the lower third uses `translateY(10px)` + fade. `prefers-reduced-motion` removes both.
 - `fonts/m-preview.html` was a temporary QA harness and has been removed.
 
 ## Where to continue
 
 - Optional: a dedicated Server route/page (the brief keeps server controls inside the master's Server dialog).
 - Optional: expose set-won dots as a per-match toggle instead of a query flag.
-- Optional: lower-third queue/rotation (sponsor or player sequence) and per-LT logo variants; current scope is one freeform LT per court.
+- Optional: lower-third queue/rotation (sponsor or player sequence) and per-LT layout variants; current scope is one freeform text-led LT per court (no logo).
 - Optional: add a visible version-mismatch banner to the overlay (currently a console warning only, to avoid overlaying the broadcast with UI).
 - Before shipping to a real venue: verify vMix/CEF rendering at 1920×1080, keep the overlay tab active, and never port-forward the server.
