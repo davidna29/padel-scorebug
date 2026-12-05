@@ -145,6 +145,7 @@
   .vmix i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-dim); }
   .phase-tag { font-family: var(--mono); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
   .phase-tag.over { color: var(--ink); font-weight: 700; }
+  .phase-tag.lt { color: var(--ink); font-weight: 700; }
   .lane-tools { display: flex; align-items: center; gap: 4px; }
   .tool {
     appearance: none; cursor: pointer; touch-action: manipulation;
@@ -154,6 +155,7 @@
     text-decoration: none; transition: color .14s, background .14s, border-color .14s;
   }
   .tool:hover { color: var(--ink); background: rgba(239, 233, 218, .05); border-color: var(--line-soft); }
+  .tool.on { color: var(--ink); }
   .tool.danger:hover { color: var(--danger); background: rgba(255, 107, 94, .08); }
 
   .lane-body { padding: 9px 15px 12px; }
@@ -406,7 +408,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   </div>
 
   <footer class="footer">
-    <span id="footerLeft">Padel Scorebug v1.0.0</span>
+    <span id="footerLeft">Padel Scorebug v1.1.0</span>
     <span>Server-authoritative · LAN tepercaya</span>
   </footer>
 </main>
@@ -519,7 +521,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 (function () {
   'use strict';
 
-  var APP_VER = '1.0.0';
+  var APP_VER = '1.1.0';
   var MAX_MATCHES = 8;
   var POINTS = ['0', '15', '30', '40', 'AD'];
 
@@ -693,6 +695,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     var setLine = (m.sets && m.sets.length)
       ? '<span class="setscore">Set ' + num(m.setsA) + '–' + num(m.setsB) + '</span>'
       : '';
+    var ltTag = m.ltVisible ? '<span class="phase-tag lt">LT</span>' : '';
     return '<article class="lane" data-slug="' + esc(m.slug) + '">' +
       '<div class="lane-head">' +
         '<div class="lane-id">' +
@@ -700,10 +703,12 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
           '<span class="badge ' + live + '">' + statusText + '</span>' +
           vmix +
           setLine +
+          ltTag +
           phaseTag(m) +
         '</div>' +
         '<div class="lane-tools">' +
           '<button class="tool" type="button" data-act="undo">Undo</button>' +
+          '<button class="tool' + (m.ltVisible ? ' on' : '') + '" type="button" data-act="lowerthird" aria-pressed="' + Boolean(m.ltVisible) + '">LT</button>' +
           '<button class="tool" type="button" data-act="visible">' + (m.visible ? 'Hide' : 'Show') + '</button>' +
           '<a class="tool" href="/' + encodeURIComponent(m.slug) + '/control">Konsol</a>' +
           '<a class="tool" href="/' + encodeURIComponent(m.slug) + '" target="_blank" rel="noopener">Overlay</a>' +
@@ -816,6 +821,8 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       doAction(slug, { action: 'undo' }, 'Undo', btn);
     } else if (act === 'visible') {
       doAction(slug, { action: 'visible' }, 'Overlay diubah', btn);
+    } else if (act === 'lowerthird') {
+      doAction(slug, { action: 'lowerThird' }, 'Lower third diubah', btn);
     } else if (act === 'delete') {
       ask('Hapus lapangan ' + slug + '? Skor dan riwayat undo-nya ikut hilang.', function () {
         sendJSON('/api/m/' + encodeURIComponent(slug), null, 'DELETE').then(function () {

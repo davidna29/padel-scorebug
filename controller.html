@@ -228,6 +228,18 @@
   }
   .input:focus { outline: none; border-color: var(--ink); }
   .hint { margin: 2px 0 16px; font-size: 11px; color: var(--mute); }
+  .chips-label { font-family: var(--mono); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); margin-bottom: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .chip {
+    appearance: none; cursor: pointer; border: 1px solid var(--line); background: transparent;
+    color: var(--ink-dim); font-family: var(--mono); font-size: 10px; letter-spacing: .04em;
+    padding: 7px 10px; border-radius: var(--radius); text-transform: uppercase;
+  }
+  .chip:hover { color: var(--ink); border-color: rgba(239, 233, 218, .34); background: rgba(239, 233, 218, .04); }
+  .lt-status { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); margin: 2px 0 4px; }
+  .lt-status b { color: var(--ink); }
+  .lt-source { display: inline-block; margin-bottom: 14px; font-family: var(--mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-dim); text-decoration: underline; text-underline-offset: 3px; }
+  .lt-source:hover { color: var(--ink); }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .sheet-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
   .sheet-actions .btn { padding: 12px 16px; }
@@ -314,6 +326,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 <main class="main" id="main">
   <div class="meta-row">
     <div class="phase" id="phaseLabel"><b>Memuat</b></div>
+    <div class="overlay-state" id="ltLabel">LT: <b>–</b></div>
     <div class="overlay-state" id="overlayLabel">Overlay: <b>–</b></div>
   </div>
 
@@ -333,6 +346,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     <button class="btn" type="button" id="serveBtn">Serve</button>
     <button class="btn" type="button" id="namesBtn">Edit nama</button>
     <button class="btn" type="button" id="formatBtn">Format</button>
+    <button class="btn" type="button" id="ltBtn">Lower third</button>
     <button class="btn" type="button" id="visibleBtn">Sembunyikan</button>
     <button class="btn danger" type="button" id="resetBtn">Reset</button>
   </div>
@@ -405,6 +419,49 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   </form>
 </dialog>
 
+<!-- Lower third -->
+<dialog id="ltDlg" aria-labelledby="ltTitleHead">
+  <form class="sheet" id="ltForm" novalidate>
+    <div class="sheet-head">
+      <div>
+        <h2 id="ltTitleHead">Lower third</h2>
+        <p>Tampil di bawah layar. Isi judul dulu sebelum ditampilkan.</p>
+      </div>
+      <button class="x" type="button" data-close aria-label="Tutup">×</button>
+    </div>
+
+    <div class="chips-label">Preset</div>
+    <div class="chips" id="ltPresets">
+      <button class="chip" type="button" data-lt-preset="a">Tim A</button>
+      <button class="chip" type="button" data-lt-preset="b">Tim B</button>
+      <button class="chip" type="button" data-lt-preset="match">Match</button>
+    </div>
+
+    <div class="field">
+      <label for="ltKickerInput">Kicker</label>
+      <input class="input mono" id="ltKickerInput" maxlength="28" autocomplete="off" placeholder="PEREMPAT FINAL">
+    </div>
+    <div class="field">
+      <label for="ltTitleInput">Judul</label>
+      <input class="input" id="ltTitleInput" maxlength="60" autocomplete="off" placeholder="Nama pemain / tim">
+    </div>
+    <div class="field">
+      <label for="ltSubInput">Subjudul</label>
+      <input class="input" id="ltSubInput" maxlength="80" autocomplete="off" placeholder="Klub / negara / keterangan">
+    </div>
+
+    <div class="lt-status" id="ltDlgStatus">Status: <b>Tersembunyi</b></div>
+    <a class="lt-source" id="ltSourceLink" href="#" target="_blank" rel="noopener">Buka source lower third</a>
+
+    <div class="sheet-actions">
+      <button class="btn" type="button" data-close>Batal</button>
+      <button class="btn" type="button" id="ltHideBtn">Sembunyikan</button>
+      <button class="btn" type="submit" id="ltSaveBtn">Simpan</button>
+      <button class="btn primary" type="button" id="ltShowBtn">Tampilkan</button>
+    </div>
+  </form>
+</dialog>
+
 <!-- Reset -->
 <dialog id="resetDlg" aria-labelledby="resetTitle">
   <div class="sheet">
@@ -435,7 +492,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 (function () {
   'use strict';
 
-  var APP_VER = '1.0.0';
+  var APP_VER = '1.1.0';
   var POINTS = ['0', '15', '30', '40', 'AD'];
   var matchSlug = (function () {
     var m = location.pathname.match(/^\/([^/]+)\/control\/?$/);
@@ -607,6 +664,15 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     ov.innerHTML = 'Overlay: <b>' + (MATCH.visible ? 'Tampil' : 'Tersembunyi') + '</b>' +
       (MATCH.phase === 'matchOver' ? ' · <span>Selesai</span>' : '');
 
+    var lt = MATCH.lowerThird || { visible: false };
+    var ltLabel = $('#ltLabel');
+    ltLabel.className = 'overlay-state' + (lt.visible ? '' : ' hidden');
+    ltLabel.innerHTML = 'LT: <b>' + (lt.visible ? 'Tampil' : 'Tersembunyi') + '</b>';
+
+    var ltBtn = $('#ltBtn');
+    ltBtn.textContent = 'Lower third: ' + (lt.visible ? 'On' : 'Off');
+    ltBtn.classList.toggle('on', Boolean(lt.visible));
+
     $('#courtGrid').innerHTML = teamCard(0) + teamCard(1);
 
     var tbBtn = $('#tbBtn');
@@ -625,7 +691,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       '<p>Kembali ke master untuk membuat atau membuka lapangan lain.</p>' +
       '<a class="btn primary" href="/" style="text-decoration:none;display:inline-block">Buka master</a></div>';
     $('#undoBtn').disabled = true;
-    ['tbBtn', 'serveBtn', 'namesBtn', 'formatBtn', 'visibleBtn', 'resetBtn'].forEach(function (id) {
+    ['tbBtn', 'serveBtn', 'namesBtn', 'formatBtn', 'ltBtn', 'visibleBtn', 'resetBtn'].forEach(function (id) {
       var el = $('#' + id); if (el) el.disabled = true;
     });
   }
@@ -702,6 +768,78 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     var b = $('#editB').value.trim();
     action({ action: 'names', names: [a, b] }, 'Nama disimpan');
     $('#namesDlg').close();
+  });
+
+  /* ----------------------------- Lower third ----------------------------- */
+  function ltValues() {
+    return {
+      kicker: $('#ltKickerInput').value.trim(),
+      title: $('#ltTitleInput').value.trim(),
+      subtitle: $('#ltSubInput').value.trim()
+    };
+  }
+  function updateLtDialogStatus() {
+    var vis = Boolean(MATCH && MATCH.lowerThird && MATCH.lowerThird.visible);
+    $('#ltDlgStatus').innerHTML = 'Status: <b>' + (vis ? 'Tampil' : 'Tersembunyi') + '</b>';
+  }
+  function openLt() {
+    var lt = (MATCH && MATCH.lowerThird) || {};
+    $('#ltKickerInput').value = lt.kicker || '';
+    $('#ltTitleInput').value = lt.title || '';
+    $('#ltSubInput').value = lt.subtitle || '';
+    var link = $('#ltSourceLink');
+    link.href = '/' + encodeURIComponent(matchSlug) + '/lowerthird';
+    updateLtDialogStatus();
+    $('#ltDlg').showModal();
+    setTimeout(function () { $('#ltTitleInput').focus(); }, 40);
+  }
+  $('#ltBtn').addEventListener('click', openLt);
+
+  $('#ltPresets').addEventListener('click', function (event) {
+    var b = event.target.closest('[data-lt-preset]');
+    if (!b || !MATCH) return;
+    var kind = b.getAttribute('data-lt-preset');
+    var a = MATCH.teams[0].name || 'Tim A';
+    var bb = MATCH.teams[1].name || 'Tim B';
+    if (kind === 'a') {
+      $('#ltKickerInput').value = 'TIM A';
+      $('#ltTitleInput').value = a;
+      $('#ltSubInput').value = '';
+    } else if (kind === 'b') {
+      $('#ltKickerInput').value = 'TIM B';
+      $('#ltTitleInput').value = bb;
+      $('#ltSubInput').value = '';
+    } else {
+      $('#ltKickerInput').value = 'MATCH';
+      $('#ltTitleInput').value = a + ' vs ' + bb;
+      $('#ltSubInput').value = '';
+    }
+    $('#ltTitleInput').focus();
+  });
+
+  function sendLt(visible, label) {
+    var v = ltValues();
+    if (!v.title) { toast('Isi judul lower third dulu', true); return; }
+    action({
+      action: 'lowerThird',
+      visible: visible,
+      kicker: v.kicker,
+      title: v.title,
+      subtitle: v.subtitle
+    }, label);
+    $('#ltDlg').close();
+  }
+  $('#ltForm').addEventListener('submit', function (event) {
+    event.preventDefault();
+    var current = Boolean(MATCH && MATCH.lowerThird && MATCH.lowerThird.visible);
+    sendLt(current, 'Lower third disimpan');
+  });
+  $('#ltShowBtn').addEventListener('click', function () {
+    sendLt(true, 'Lower third ditampilkan');
+  });
+  $('#ltHideBtn').addEventListener('click', function () {
+    action({ action: 'lowerThird', visible: false }, 'Lower third disembunyikan');
+    $('#ltDlg').close();
   });
 
   /* ----------------------------- Format ----------------------------- */

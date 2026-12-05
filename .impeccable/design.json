@@ -8,61 +8,166 @@
         "role": "neutral",
         "displayName": "Sleeve Black",
         "canonical": "#0E0C0A",
-        "tonalRamp": ["#080706", "#0E0C0A", "#18140F", "#241E17", "#332B21", "#463C2F", "#5F5344", "#80725F"]
+        "tonalRamp": [
+          "#080706",
+          "#0E0C0A",
+          "#18140F",
+          "#241E17",
+          "#332B21",
+          "#463C2F",
+          "#5F5344",
+          "#80725F"
+        ]
       },
       "panel": {
         "role": "neutral",
         "displayName": "Panel Brown-Black",
         "canonical": "#15120E",
-        "tonalRamp": ["#0B0907", "#15120E", "#201A14", "#2C241B", "#3B3125", "#4E4232", "#675A47", "#857660"]
+        "tonalRamp": [
+          "#0B0907",
+          "#15120E",
+          "#201A14",
+          "#2C241B",
+          "#3B3125",
+          "#4E4232",
+          "#675A47",
+          "#857660"
+        ]
       },
       "ink": {
         "role": "primary",
         "displayName": "Bone Ink",
         "canonical": "#EFE9DA",
-        "tonalRamp": ["#3A3529", "#5A5342", "#7C735E", "#9C927B", "#BCB29A", "#D6CDB8", "#E7E0D0", "#F6F2E7"]
+        "tonalRamp": [
+          "#3A3529",
+          "#5A5342",
+          "#7C735E",
+          "#9C927B",
+          "#BCB29A",
+          "#D6CDB8",
+          "#E7E0D0",
+          "#F6F2E7"
+        ]
       },
       "ink-dim": {
         "role": "neutral",
         "displayName": "Smoked Bone",
         "canonical": "#B9B1A2",
-        "tonalRamp": ["#2E2A23", "#4A4439", "#655D4F", "#817767", "#9C927F", "#B9B1A2", "#D2CBBE", "#EDE8DE"]
+        "tonalRamp": [
+          "#2E2A23",
+          "#4A4439",
+          "#655D4F",
+          "#817767",
+          "#9C927F",
+          "#B9B1A2",
+          "#D2CBBE",
+          "#EDE8DE"
+        ]
       },
       "mute": {
         "role": "neutral",
         "displayName": "Ash Label",
         "canonical": "#8A8274",
-        "tonalRamp": ["#23201B", "#39342C", "#4F483D", "#655D50", "#7A7163", "#8A8274", "#A79E8E", "#C7C0B2"]
+        "tonalRamp": [
+          "#23201B",
+          "#39342C",
+          "#4F483D",
+          "#655D50",
+          "#7A7163",
+          "#8A8274",
+          "#A79E8E",
+          "#C7C0B2"
+        ]
       },
       "serve-pink": {
         "role": "secondary",
         "displayName": "Serve Pink",
         "canonical": "#FF2E93",
-        "tonalRamp": ["#3A0822", "#5C0E36", "#7F144B", "#A31B60", "#C72276", "#E62C8C", "#F25FA8", "#FB9BC9"]
+        "tonalRamp": [
+          "#3A0822",
+          "#5C0E36",
+          "#7F144B",
+          "#A31B60",
+          "#C72276",
+          "#E62C8C",
+          "#F25FA8",
+          "#FB9BC9"
+        ]
       },
       "signal-red": {
         "role": "tertiary",
         "displayName": "Signal Red",
         "canonical": "#FF6B5E",
-        "tonalRamp": ["#3E0E0A", "#641812", "#8A241C", "#B03228", "#D24236", "#E85A4E", "#F4867C", "#FBB8B2"]
+        "tonalRamp": [
+          "#3E0E0A",
+          "#641812",
+          "#8A241C",
+          "#B03228",
+          "#D24236",
+          "#E85A4E",
+          "#F4867C",
+          "#FBB8B2"
+        ]
       },
       "bug-white": {
         "role": "neutral",
         "displayName": "Bug White",
         "canonical": "#FFFFFF",
-        "tonalRamp": ["#4A4A4A", "#6E6E6E", "#949494", "#B8B8B8", "#D6D6D6", "#E9E9E9", "#F5F5F5", "#FFFFFF"]
+        "tonalRamp": [
+          "#4A4A4A",
+          "#6E6E6E",
+          "#949494",
+          "#B8B8B8",
+          "#D6D6D6",
+          "#E9E9E9",
+          "#F5F5F5",
+          "#FFFFFF"
+        ]
       },
       "bug-black": {
         "role": "neutral",
         "displayName": "Bug Black",
         "canonical": "#0B0B0B",
-        "tonalRamp": ["#000000", "#0B0B0B", "#1A1A1A", "#2E2E2E", "#474747", "#6B6B6B", "#9A9A9A", "#C9C9C9"]
+        "tonalRamp": [
+          "#000000",
+          "#0B0B0B",
+          "#1A1A1A",
+          "#2E2E2E",
+          "#474747",
+          "#6B6B6B",
+          "#9A9A9A",
+          "#C9C9C9"
+        ]
       },
       "bug-line": {
         "role": "neutral",
         "displayName": "Bug Hairline",
         "canonical": "#E8E8E8",
-        "tonalRamp": ["#4B4B4B", "#6F6F6F", "#949494", "#B8B8B8", "#D2D2D2", "#E0E0E0", "#ECECEC", "#F7F7F7"]
+        "tonalRamp": [
+          "#4B4B4B",
+          "#6F6F6F",
+          "#949494",
+          "#B8B8B8",
+          "#D2D2D2",
+          "#E0E0E0",
+          "#ECECEC",
+          "#F7F7F7"
+        ]
+      },
+      "qa-test-ground": {
+        "role": "neutral",
+        "displayName": "QA Test Ground (not shipped)",
+        "canonical": "#24524C",
+        "tonalRamp": [
+          "#071A18",
+          "#0D2A27",
+          "#123A36",
+          "#194B46",
+          "#20605A",
+          "#2B7C74",
+          "#3FA098",
+          "#63C4BB"
+        ]
       }
     },
     "typographyMeta": {
@@ -81,6 +186,18 @@
       "score": {
         "displayName": "Score",
         "purpose": "Game, point, set, and tie-break numerals; tabular in every context."
+      },
+      "lowerThirdKicker": {
+        "displayName": "Lower Third Kicker",
+        "purpose": "Small mono kicker above the lower-third title."
+      },
+      "lowerThirdTitle": {
+        "displayName": "Lower Third Title",
+        "purpose": "Primary lower-third name or headline."
+      },
+      "lowerThirdSubtitle": {
+        "displayName": "Lower Third Subtitle",
+        "purpose": "Secondary lower-third club, country, or context line."
       }
     },
     "shadows": [
@@ -118,10 +235,22 @@
       }
     ],
     "breakpoints": [
-      { "name": "sm", "value": "520px" },
-      { "name": "md", "value": "620px" },
-      { "name": "lg", "value": "760px" },
-      { "name": "xl", "value": "900px" }
+      {
+        "name": "sm",
+        "value": "520px"
+      },
+      {
+        "name": "md",
+        "value": "620px"
+      },
+      {
+        "name": "lg",
+        "value": "760px"
+      },
+      {
+        "name": "xl",
+        "value": "900px"
+      }
     ]
   },
   "components": [
@@ -188,6 +317,14 @@
       "description": "The operator's two-up court card: name, giant paper point block, game/set sub-cells, keypad, Game/Set.",
       "html": "<section class='ds-card'><div class='ds-card-tag'>TIM A</div><div class='ds-card-name'>IZRA A./YUMAIRA S.</div><div class='ds-card-score'><div class='ds-card-point'>30</div><div class='ds-card-sub'><div><span>GAME</span><b>3</b></div><div><span>SET</span><b>1</b></div></div></div></section>",
       "css": ".ds-card { border: 1px solid rgba(239,233,218,.14); background: #15120E; border-radius: 2px; padding: 18px; color: #EFE9DA; font-family: 'Barlow', -apple-system, sans-serif; } .ds-card-tag { font-family: 'Spline Sans Mono', ui-monospace, monospace; font-size: 9px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #8A8274; } .ds-card-name { margin-top: 14px; font-size: 30px; font-weight: 800; letter-spacing: -.025em; } .ds-card-score { display: flex; gap: 10px; margin-top: 14px; } .ds-card-point { flex: 1; min-height: 132px; display: grid; place-items: center; background: #EFE9DA; color: #0B0B0B; border-radius: 2px; font-family: 'Spline Sans Mono', ui-monospace, monospace; font-size: 96px; font-weight: 800; letter-spacing: -.04em; } .ds-card-sub { width: 116px; display: grid; gap: 10px; } .ds-card-sub > div { border: 1px solid rgba(239,233,218,.14); border-radius: 2px; padding: 10px 12px; } .ds-card-sub span { display: block; font-family: 'Spline Sans Mono', ui-monospace, monospace; font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: #8A8274; } .ds-card-sub b { display: block; font-family: 'Spline Sans Mono', ui-monospace, monospace; font-size: 26px; font-weight: 700; color: #EFE9DA; }"
+    },
+    {
+      "name": "Lower Third",
+      "kind": "custom",
+      "refersTo": "lower-third",
+      "description": "The bottom-left broadcast bar: logo plate, mono kicker, Barlow title, Barlow subtitle.",
+      "html": "<div class='ds-lt'><div class='ds-lt-logo'>PS</div><div class='ds-lt-body'><div class='ds-lt-kicker'>PEREMPAT FINAL</div><div class='ds-lt-title'>BURHAN / KURNIA</div><div class='ds-lt-sub'>LAPANGAN 1 · ERA ENTERTAINMENT</div></div></div>",
+      "css": ".ds-lt { position: relative; display: grid; grid-template-columns: 132px minmax(0, 1fr); width: 810px; height: 132px; background: #FFFFFF; color: #0B0B0B; border-radius: 2px; overflow: hidden; box-shadow: 0 6px 18px rgba(0,0,0,.22); font-family: 'Barlow', -apple-system, sans-serif; } .ds-lt-logo { display: grid; place-items: center; background: #FFFFFF; border-right: 1px solid #E8E8E8; } .ds-lt-logo::before { content: 'PS'; display: grid; place-items: center; width: 104px; height: 104px; background: #0B0B0B; color: #FFFFFF; border-radius: 2px; font-weight: 800; font-size: 32px; } .ds-lt-body { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; padding: 14px 24px; } .ds-lt-kicker { font-family: 'Spline Sans Mono', ui-monospace, monospace; font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #0B0B0B; white-space: nowrap; overflow: hidden; } .ds-lt-title { font-size: 34px; font-weight: 800; line-height: 1.02; letter-spacing: -.025em; white-space: nowrap; overflow: hidden; } .ds-lt-sub { font-size: 18px; font-weight: 500; line-height: 1.1; color: rgba(11,11,11,.68); white-space: nowrap; overflow: hidden; }"
     }
   ],
   "narrative": {
@@ -201,11 +338,31 @@
       "The scorebug is the only high-key object: white bar, black cells, white numerals, one soft cast shadow."
     ],
     "rules": [
-      { "name": "The Serve-Only Pink Rule", "body": "Pink appears only where the serve is indicated. It may move and toggle, but it never becomes a status accent, a highlight, or a second brand color.", "section": "colors" },
-      { "name": "The Paper-on-Ink Rule", "body": "Scores are bone paper with bug-black numerals on dark surfaces, and bug-black cells with white numerals on the light bug. The contrast direction flips with the surface, never the metaphor.", "section": "colors" },
-      { "name": "The Tabular Data Rule", "body": "Every score, game, set, tie-break point, IP, port, uptime, version, and slug is set in Spline Sans Mono with tabular numerals. Team names and prose use Barlow.", "section": "typography" },
-      { "name": "The No-Ellipsis Rule", "body": "The on-air scorebug never truncates a team name with an ellipsis; the name shrinks until it fits. Ellipsis is only permitted in the operator's master lane, where the full name is available on hover.", "section": "typography" },
-      { "name": "The Flat Console Rule", "body": "No lane, card, input, or button carries a resting drop shadow. If a console element looks lifted, it is wrong; use tone or a hairline instead.", "section": "elevation" }
+      {
+        "name": "The Serve-Only Pink Rule",
+        "body": "Pink appears only where the serve is indicated. It may move and toggle, but it never becomes a status accent, a highlight, or a second brand color.",
+        "section": "colors"
+      },
+      {
+        "name": "The Paper-on-Ink Rule",
+        "body": "Scores are bone paper with bug-black numerals on dark surfaces, and bug-black cells with white numerals on the light bug. The contrast direction flips with the surface, never the metaphor.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Data Rule",
+        "body": "Every score, game, set, tie-break point, IP, port, uptime, version, and slug is set in Spline Sans Mono with tabular numerals. Team names and prose use Barlow.",
+        "section": "typography"
+      },
+      {
+        "name": "The No-Ellipsis Rule",
+        "body": "The on-air scorebug never truncates a team name with an ellipsis; the name shrinks until it fits. Ellipsis is only permitted in the operator's master lane, where the full name is available on hover.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Console Rule",
+        "body": "No lane, card, input, or button carries a resting drop shadow. If a console element looks lifted, it is wrong; use tone or a hairline instead.",
+        "section": "elevation"
+      }
     ],
     "dos": [
       "Do keep the scorebug white-on-black and the console paper-on-ink; the two must remain the same score language at different scales.",
@@ -214,7 +371,9 @@
       "Do reserve Serve Pink for the serve indicator and Signal Red for errors and destruction.",
       "Do use a two-pixel radius and one hairline border everywhere.",
       "Do keep the console flat and let tone carry depth.",
-      "Do keep the scorebug at 48,48, 120px tall, 780–1100px wide, with names that shrink rather than truncate."
+      "Do keep the scorebug at 48,48, 120px tall, 780–1100px wide, with names that shrink rather than truncate.",
+      "Do keep the lower third at the bottom-left (48px left, 96px bottom, 132px tall) with the same paper language as the scorebug.",
+      "Do keep lower-third visibility and content out of score undo; they are presentation state."
     ],
     "donts": [
       "Don't add gradients, glass, blur, or glow to console surfaces.",
@@ -223,7 +382,9 @@
       "Don't use a display or decorative face for micro labels; labels are mono uppercase.",
       "Don't truncate on-air names with an ellipsis.",
       "Don't replace the authored racket or undo SVGs with emoji or a glyph font.",
-      "Don't round beyond two pixels or turn status dots into pills."
+      "Don't round beyond two pixels or turn status dots into pills.",
+      "Don't truncate on-air names or lower-third text with an ellipsis.",
+      "Don't show a lower third without a title, or let it slide/wipe in; use the short fade."
     ]
   }
 }

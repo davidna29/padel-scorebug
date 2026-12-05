@@ -102,6 +102,62 @@
   }
   .handle:empty { display: none; }
 
+  .lt {
+    position: absolute; left: 48px; bottom: 96px;
+    display: grid; grid-template-columns: 132px minmax(0, 1fr);
+    width: 980px; height: 132px;
+    background: #FFFFFF; color: #0B0B0B;
+    border-radius: 2px; overflow: hidden;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .22);
+    font-family: "Barlow", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    opacity: 0; visibility: hidden;
+    transition: opacity 140ms ease, visibility 0s linear 140ms;
+  }
+  .lt.on {
+    opacity: 1; visibility: visible;
+    transition: opacity 180ms ease;
+  }
+  .lt-logo {
+    position: relative;
+    display: grid; place-items: center;
+    padding: 14px;
+    background: #FFFFFF;
+    border-right: 1px solid #E8E8E8;
+  }
+  .lt-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .lt-fallback {
+    position: absolute; inset: 14px;
+    display: grid; place-items: center;
+    background: #0B0B0B; color: #FFFFFF;
+    border-radius: 2px;
+    font-weight: 800; font-size: 32px; letter-spacing: .04em;
+  }
+  .lt-body {
+    display: flex; flex-direction: column; justify-content: center;
+    gap: 4px; min-width: 0; padding: 14px 24px;
+  }
+  .lt-kicker {
+    display: none;
+    font-family: "Spline Sans Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 11px; font-weight: 600; letter-spacing: .16em;
+    text-transform: uppercase; color: #0B0B0B;
+    white-space: nowrap; overflow: hidden;
+  }
+  .lt-title {
+    display: none;
+    font-size: 34px; font-weight: 800; line-height: 1.02;
+    letter-spacing: -.025em; color: #0B0B0B;
+    white-space: nowrap; overflow: hidden;
+  }
+  .lt-sub {
+    display: none;
+    font-size: 18px; font-weight: 500; line-height: 1.1;
+    letter-spacing: -.005em; color: rgba(11, 11, 11, .68);
+    white-space: nowrap; overflow: hidden;
+  }
+  .lt-kicker.on, .lt-title.on, .lt-sub.on { display: block; }
+  body.no-shadow .lt { box-shadow: none !important; }
+
   .gone {
     display: none;
     position: absolute; left: 48px; top: 48px;
@@ -159,6 +215,17 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     <div class="handle" id="handle"></div>
   </div>
 
+  <div class="lt" id="lt" aria-live="polite">
+    <div class="lt-logo" id="ltLogoCell">
+      <div class="lt-fallback" id="ltLogoFallback">PS</div>
+    </div>
+    <div class="lt-body">
+      <div class="lt-kicker" id="ltKicker"></div>
+      <div class="lt-title" id="ltTitle"></div>
+      <div class="lt-sub" id="ltSub"></div>
+    </div>
+  </div>
+
   <div class="gone" id="gone">
     <div class="k">Padel Scorebug · 404</div>
     <h1>Lapangan tidak ditemukan</h1>
@@ -171,10 +238,11 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 (function () {
   'use strict';
 
-  var APP_VER = '1.0.0';
+  var APP_VER = '1.1.0';
   var slug = decodeURIComponent(location.pathname.replace(/^\/+/, '').replace(/\/+$/, ''));
   var params = new URLSearchParams(location.search);
   var showSets = params.get('sets') === '1';
+  var showLT = params.get('lt') !== '0';
 
   if (params.get('shadow') === '0') document.body.classList.add('no-shadow');
   if (params.get('bg') === '1') document.body.classList.add('bg-test');
@@ -192,6 +260,14 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   var logoImg = null;
   var logoFallback = $('logoFallback');
   var handleEl = $('handle');
+
+  var ltEl = $('lt');
+  var ltLogoCell = $('ltLogoCell');
+  var ltLogoImg = null;
+  var ltLogoFallback = $('ltLogoFallback');
+  var ltKickerEl = $('ltKicker');
+  var ltTitleEl = $('ltTitle');
+  var ltSubEl = $('ltSub');
 
   var els = {
     0: { cell: $('nameCellA'), name: $('nameA'), game: $('gameA'), pt: $('ptA'), sets: $('setsA') },
@@ -235,6 +311,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
         if (err && err.gone) {
           gone = true;
           hideBug();
+          ltEl.classList.remove('on');
           $('gone').classList.add('on');
         }
         // Network failure: keep the last frame on screen.
@@ -288,6 +365,71 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     }
   }
 
+  function setLtLogo(url) {
+    if (url) {
+      if (!ltLogoImg) {
+        ltLogoImg = document.createElement('img');
+        ltLogoImg.alt = '';
+        ltLogoCell.insertBefore(ltLogoImg, ltLogoCell.firstChild);
+      }
+      if (ltLogoImg.getAttribute('data-src') !== url) {
+        ltLogoImg.setAttribute('data-src', url);
+        ltLogoImg.src = url;
+      }
+      ltLogoImg.style.display = 'block';
+      ltLogoFallback.style.display = 'none';
+    } else {
+      if (ltLogoImg && ltLogoImg.parentNode) {
+        ltLogoImg.parentNode.removeChild(ltLogoImg);
+        ltLogoImg = null;
+      }
+      ltLogoFallback.style.display = 'grid';
+    }
+  }
+
+  function setLtLine(el, value) {
+    var text = String(value == null ? '' : value).trim();
+    el.textContent = text;
+    el.classList.toggle('on', text !== '');
+    return text;
+  }
+
+  function fitLt(el, base, min) {
+    el.style.fontSize = base + 'px';
+    var size = base;
+    while (el.scrollWidth > el.clientWidth + 1 && size > min) {
+      size -= 1;
+      el.style.fontSize = size + 'px';
+    }
+  }
+
+  function renderLowerThird() {
+    if (!MATCH) return;
+    if (!showLT) {
+      ltEl.classList.remove('on');
+      return;
+    }
+    var lt = MATCH.lowerThird || {};
+    if (!lt.visible || !lt.title) {
+      ltEl.classList.remove('on');
+      return;
+    }
+
+    setLtLogo(BRAND && BRAND.logoUrl);
+    var kicker = setLtLine(ltKickerEl, lt.kicker);
+    var title = setLtLine(ltTitleEl, lt.title);
+    var sub = setLtLine(ltSubEl, lt.subtitle);
+
+    var longest = Math.max(kicker.length, title.length, sub.length, 10);
+    var width = Math.max(780, Math.min(1100, 420 + longest * 13));
+    ltEl.style.width = Math.round(width) + 'px';
+    ltEl.classList.add('on');
+
+    fitLt(ltKickerEl, 11, 9);
+    fitLt(ltTitleEl, 34, 16);
+    fitLt(ltSubEl, 18, 12);
+  }
+
   function render() {
     if (!MATCH) return;
     var m = MATCH;
@@ -322,10 +464,13 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     // Layout is final now; fit both names.
     fitName(els[0].name);
     fitName(els[1].name);
+
+    renderLowerThird();
   }
 
   if (!slug) {
     hideBug();
+    ltEl.classList.remove('on');
     $('gone').classList.add('on');
   } else {
     poll(true);

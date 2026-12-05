@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lower Third – Padel</title>
+<meta name="color-scheme" content="light">
+<style>
+
+  @font-face { font-family: "Barlow"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/barlow-400.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/barlow-500.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/barlow-600.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow"; font-style: normal; font-weight: 700; font-display: swap; src: url("/fonts/barlow-700.woff2") format("woff2"); }
+  @font-face { font-family: "Barlow"; font-style: normal; font-weight: 800; font-display: swap; src: url("/fonts/barlow-800.woff2") format("woff2"); }
+  @font-face { font-family: "Spline Sans Mono"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("/fonts/spline-sans-mono.woff2") format("woff2"); }
+
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: transparent; overflow: hidden;
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  }
+  body.bg-test { background: #24524C; }
+  body.no-shadow .lt { box-shadow: none !important; }
+
+  .stage { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+
+  .lt {
+    position: absolute; left: 48px; bottom: 96px;
+    display: grid; grid-template-columns: 132px minmax(0, 1fr);
+    width: 980px; height: 132px;
+    background: #FFFFFF; color: #0B0B0B;
+    border-radius: 2px; overflow: hidden;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .22);
+    font-family: "Barlow", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    opacity: 0; visibility: hidden;
+    transition: opacity 140ms ease, visibility 0s linear 140ms;
+  }
+  .lt.on {
+    opacity: 1; visibility: visible;
+    transition: opacity 180ms ease;
+  }
+
+  .lt-logo {
+    position: relative;
+    display: grid; place-items: center;
+    padding: 14px;
+    background: #FFFFFF;
+    border-right: 1px solid #E8E8E8;
+  }
+  .lt-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .lt-fallback {
+    position: absolute; inset: 14px;
+    display: grid; place-items: center;
+    background: #0B0B0B; color: #FFFFFF;
+    border-radius: 2px;
+    font-weight: 800; font-size: 32px; letter-spacing: .04em;
+  }
+
+  .lt-body {
+    display: flex; flex-direction: column; justify-content: center;
+    gap: 4px; min-width: 0; padding: 14px 24px;
+  }
+  .lt-kicker {
+    display: none;
+    font-family: "Spline Sans Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 11px; font-weight: 600; letter-spacing: .16em;
+    text-transform: uppercase; color: #0B0B0B;
+    white-space: nowrap; overflow: hidden;
+  }
+  .lt-title {
+    display: none;
+    font-size: 34px; font-weight: 800; line-height: 1.02;
+    letter-spacing: -.025em; color: #0B0B0B;
+    white-space: nowrap; overflow: hidden;
+  }
+  .lt-sub {
+    display: none;
+    font-size: 18px; font-weight: 500; line-height: 1.1;
+    letter-spacing: -.005em; color: rgba(11, 11, 11, .68);
+    white-space: nowrap; overflow: hidden;
+  }
+  .lt-kicker.on, .lt-title.on, .lt-sub.on { display: block; }
+
+  .gone {
+    display: none;
+    position: absolute; left: 48px; bottom: 96px;
+    width: 420px; padding: 22px 24px;
+    background: #0B0B0B; color: #EFE9DA;
+    border-radius: 2px;
+    font-family: "Barlow", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .4);
+  }
+  .gone.on { display: block; }
+  .gone .k { font-family: "Spline Sans Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: #8A8274; }
+  .gone h1 { font-size: 19px; margin: 10px 0 6px; }
+  .gone p { margin: 0 0 16px; font-size: 13px; color: #B9B1A2; line-height: 1.5; }
+  .gone a { display: inline-block; padding: 9px 13px; background: #EFE9DA; color: #0B0B0B; text-decoration: none; border-radius: 2px; font-family: "Spline Sans Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition-duration: .001ms !important; }
+  }
+</style>
+</head>
+<body>
+<!--
+DIRECTION CONTRACT
+THESIS: The lower third is the scorebug's paper language moved to the bottom of the frame — a white broadcast bar with a black logo plate, not a social-media caption.
+OWN-WORLD: White #FFFFFF bar, ink #0B0B0B text, hairline #E8E8E8, 2px radius, Barlow title + Spline Sans Mono kicker, one soft cast shadow.
+STORY: A viewer learns who is on court, in which round, from a single lower-third read; the operator can show and hide it without touching the score.
+FIRST VIEWPORT: At 48px from the left and 96px from the bottom on a transparent 1920×1080 field: logo plate, kicker, title, subtitle.
+FORM: The established broadcast-hardware world, extended; no new identity.
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance.
+-->
+
+<div class="stage">
+  <div class="lt" id="lt" aria-live="polite">
+    <div class="lt-logo" id="logoCell">
+      <div class="lt-fallback" id="logoFallback">PS</div>
+    </div>
+    <div class="lt-body">
+      <div class="lt-kicker" id="ltKicker"></div>
+      <div class="lt-title" id="ltTitle"></div>
+      <div class="lt-sub" id="ltSub"></div>
+    </div>
+  </div>
+
+  <div class="gone" id="gone">
+    <div class="k">Padel Scorebug · 404</div>
+    <h1>Lapangan tidak ditemukan</h1>
+    <p>Match ini mungkin sudah dihapus dari master console.</p>
+    <a href="/" target="_top">Buka master</a>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var APP_VER = '1.1.0';
+  var slug = '';
+  try {
+    var m = location.pathname.match(/^\/([^/]+)\/lowerthird\/?$/);
+    slug = m ? decodeURIComponent(m[1]) : '';
+  } catch (_) { slug = ''; }
+
+  var params = new URLSearchParams(location.search);
+  if (params.get('shadow') === '0') document.body.classList.add('no-shadow');
+  if (params.get('bg') === '1') document.body.classList.add('bg-test');
+
+  var lastRev = null;
+  var MATCH = null;
+  var BRAND = null;
+  var polling = false;
+  var pending = false;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var ltEl = $('lt');
+  var logoCell = $('logoCell');
+  var logoImg = null;
+  var logoFallback = $('logoFallback');
+  var kickerEl = $('ltKicker');
+  var titleEl = $('ltTitle');
+  var subEl = $('ltSub');
+
+  function setLogo(url) {
+    if (url) {
+      if (!logoImg) {
+        logoImg = document.createElement('img');
+        logoImg.id = 'logoImg';
+        logoImg.alt = '';
+        logoCell.insertBefore(logoImg, logoCell.firstChild);
+      }
+      if (logoImg.getAttribute('data-src') !== url) {
+        logoImg.setAttribute('data-src', url);
+        logoImg.src = url;
+      }
+      logoImg.style.display = 'block';
+      logoFallback.style.display = 'none';
+    } else {
+      if (logoImg && logoImg.parentNode) {
+        logoImg.parentNode.removeChild(logoImg);
+        logoImg = null;
+      }
+      logoFallback.style.display = 'grid';
+    }
+  }
+
+  function fit(el, base, min) {
+    el.style.fontSize = base + 'px';
+    var size = base;
+    while (el.scrollWidth > el.clientWidth + 1 && size > min) {
+      size -= 1;
+      el.style.fontSize = size + 'px';
+    }
+  }
+
+  function setLine(el, value) {
+    var text = String(value == null ? '' : value).trim();
+    el.textContent = text;
+    el.classList.toggle('on', text !== '');
+    return text;
+  }
+
+  function render() {
+    if (!MATCH) return;
+    var lt = MATCH.lowerThird || {};
+    var on = Boolean(lt.visible) && Boolean(lt.title);
+
+    if (!on) {
+      ltEl.classList.remove('on');
+      return;
+    }
+
+    setLogo(BRAND && BRAND.logoUrl);
+    var kicker = setLine(kickerEl, lt.kicker);
+    var title = setLine(titleEl, lt.title);
+    var sub = setLine(subEl, lt.subtitle);
+
+    var longest = Math.max(kicker.length, title.length, sub.length, 10);
+    var width = Math.max(780, Math.min(1100, 420 + longest * 13));
+    ltEl.style.width = Math.round(width) + 'px';
+    ltEl.classList.add('on');
+
+    fit(kickerEl, 11, 9);
+    fit(titleEl, 34, 16);
+    fit(subEl, 18, 12);
+  }
+
+  function poll(force) {
+    if (!slug) {
+      ltEl.style.display = 'none';
+      $('gone').classList.add('on');
+      return;
+    }
+    if (polling) { if (force) pending = true; return; }
+    polling = true;
+    var q = '?view=lowerthird';
+    if (!force && lastRev !== null) q += '&rev=' + encodeURIComponent(lastRev);
+    fetch('/api/m/' + encodeURIComponent(slug) + '/state' + q, { cache: 'no-store' })
+      .then(function (r) {
+        if (r.status === 404) {
+          var err = new Error('gone');
+          err.gone = true;
+          throw err;
+        }
+        return r.json();
+      })
+      .then(function (j) {
+        if (j.appVer && j.appVer !== APP_VER) {
+          try { console.warn('[lowerthird] versi server ' + j.appVer + ' ≠ versi halaman ' + APP_VER + ' — muat ulang Browser Source.'); } catch (_) { /* ignore */ }
+        }
+        if (j.unchanged) return;
+        lastRev = j.rev;
+        MATCH = j.match;
+        BRAND = j.brand || { handle: '' };
+        $('gone').classList.remove('on');
+        render();
+      })
+      .catch(function (err) {
+        if (err && err.gone) {
+          ltEl.classList.remove('on');
+          $('gone').classList.add('on');
+        }
+        // Network failure: keep the last lower-third frame.
+      })
+      .then(function () {
+        polling = false;
+        if (pending) { pending = false; poll(true); }
+      });
+  }
+
+  if (!slug) {
+    ltEl.style.display = 'none';
+    $('gone').classList.add('on');
+  } else {
+    poll(true);
+    setInterval(function () { poll(false); }, 300);
+  }
+})();
+</script>
+</body>
+</html>

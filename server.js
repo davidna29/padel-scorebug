@@ -15,7 +15,7 @@ const crypto = require('crypto');
 const { spawn } = require('child_process');
 const score = require('./score');
 
-const APP_VER = '1.0.0';
+const APP_VER = '1.1.0';
 const PORT = parseInt(process.env.PORT || '3000', 10);
 const ROOT = __dirname;
 const DATA_DIR = path.join(ROOT, 'data');
@@ -33,8 +33,12 @@ const RESERVED_SLUGS = new Set([
 ]);
 
 const MUTATING_ACTIONS = new Set([
-  'point', 'tbPoint', 'game', 'set', 'tb', 'serve', 'format', 'names', 'visible', 'reset', 'resetAll'
+  'point', 'tbPoint', 'game', 'set', 'tb', 'serve', 'format', 'names',
+  'visible', 'lowerThird', 'reset', 'resetAll'
 ]);
+
+// Presentation-only actions update state but never consume a score undo slot.
+const NON_UNDO_ACTIONS = new Set(['visible', 'lowerThird']);
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -115,6 +119,14 @@ function normalizeState(raw) {
     m.serving = m.serving === 1 ? 1 : 0;
     m.tiebreak = Boolean(m.tiebreak);
     m.visible = m.visible === undefined ? true : Boolean(m.visible);
+    const lt = m.lowerThird && typeof m.lowerThird === 'object' ? m.lowerThird : {};
+    m.lowerThird = {
+      visible: lt.visible === undefined ? false : Boolean(lt.visible),
+      kicker: score.sanitizeText(lt.kicker, 28),
+      title: score.sanitizeText(lt.title, 60),
+      subtitle: score.sanitizeText(lt.subtitle, 80)
+    };
+    if (!m.lowerThird.title) m.lowerThird.visible = false;
     m.phase = ['playing', 'setBreak', 'matchOver'].includes(m.phase) ? m.phase : 'playing';
     m.lastOverlaySeen = Number.isFinite(m.lastOverlaySeen) ? m.lastOverlaySeen : 0;
     m.rev = Number.isFinite(m.rev) ? m.rev : 1;
@@ -218,6 +230,7 @@ function publicMatch(slug, match) {
     format: match.format,
     phase: match.phase,
     visible: match.visible,
+    lowerThird: match.lowerThird,
     lastOverlaySeen: match.lastOverlaySeen
   };
 }
@@ -242,6 +255,7 @@ function matchSummary(slug, match) {
     advantage: match.format.advantage,
     phase: match.phase,
     visible: match.visible,
+    ltVisible: Boolean(match.lowerThird && match.lowerThird.visible),
     live: match.lastOverlaySeen > 0 && now() - match.lastOverlaySeen < 3000
   };
 }
@@ -382,14 +396,18 @@ function applyMatchAction(slug, match, body) {
     return { ok: false, error: 'bad_action', message: 'Aksi tidak dikenal.' };
   }
 
-  const stack = undoStacks.get(slug) || [];
-  stack.push(score.snapshot(match));
-  while (stack.length > MAX_UNDO) stack.shift();
-  undoStacks.set(slug, stack);
+  const undoable = !NON_UNDO_ACTIONS.has(action);
+  let stack = null;
+  if (undoable) {
+    stack = undoStacks.get(slug) || [];
+    stack.push(score.snapshot(match));
+    while (stack.length > MAX_UNDO) stack.shift();
+    undoStacks.set(slug, stack);
+  }
 
   const result = score.applyAction(match, body);
   if (!result.ok) {
-    stack.pop();
+    if (stack) stack.pop();
     return result;
   }
 
@@ -845,6 +863,15 @@ function route(req, res, url) {
       return;
     }
     return sendHtml(res, 'controller.html');
+  }
+
+  if ((m = pathname.match(/^\/([^/]+)\/lowerthird$/))) {
+    const slug = m[1];
+    if (!validSlug(slug) || !STATE.matches[slug]) {
+      notFoundPage(res, 'Match tidak ditemukan');
+      return;
+    }
+    return sendHtml(res, 'lowerthird.html');
   }
 
   if ((m = pathname.match(/^\/([^/]+)$/))) {

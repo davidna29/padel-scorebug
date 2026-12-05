@@ -15,6 +15,7 @@ colors:
   bug-white: "#FFFFFF"
   bug-black: "#0B0B0B"
   bug-line: "#E8E8E8"
+  qa-test-ground: "#24524C" # ?bg=1 review backdrop only; never shipped
 typography:
   display:
     fontFamily: "Barlow, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"
@@ -41,6 +42,25 @@ typography:
     lineHeight: 1
     letterSpacing: "-0.02em"
     fontFeature: "tnum"
+  lowerThirdKicker:
+    fontFamily: "Spline Sans Mono, ui-monospace, 'SF Mono', Menlo, Consolas, monospace"
+    fontSize: "11px"
+    fontWeight: 600
+    lineHeight: 1
+    letterSpacing: "0.16em"
+    fontFeature: "tnum"
+  lowerThirdTitle:
+    fontFamily: "Barlow, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"
+    fontSize: "34px"
+    fontWeight: 800
+    lineHeight: 1.02
+    letterSpacing: "-0.025em"
+  lowerThirdSubtitle:
+    fontFamily: "Barlow, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"
+    fontSize: "18px"
+    fontWeight: 500
+    lineHeight: 1.1
+    letterSpacing: "-0.005em"
 rounded:
   none: "0"
   sm: "2px"
@@ -98,6 +118,12 @@ components:
     rounded: "{rounded.none}"
     height: "60px"
     typography: "{typography.score}"
+  lower-third:
+    backgroundColor: "{colors.bug-white}"
+    textColor: "{colors.bug-black}"
+    rounded: "{rounded.sm}"
+    height: "132px"
+    width: "980px"
 ---
 
 # Design System: Padel Scorebug System
@@ -174,9 +200,11 @@ A restrained neutral system with a single functional pink and a single destructi
 
 Master is a single 1280px column with a 68px sticky instrument bar, then a section head and a stack of full-width court lanes. A lane is a two-part instrument: a header rail (court number, LIVE/HIDDEN, vMix, set score, phase, tools) and two team rows. Each team row pairs a name, a paper game cell and point cell, then an inline keypad and Game/Set. The 1fr name column deliberately leaves the scored control cluster aligned on the right of every lane, so scores compare down the page.
 
-Controller is a 1180px column: a sticky court bar, a phase/overlay meta row, a two-up grid of team cards, a full-width Undo, and a six-item control grid. Below 900px the cards stack; below 620px the topbar shed its long title.
+Controller is a 1180px column: a sticky court bar, a phase/overlay/LT meta row, a two-up grid of team cards, a full-width Undo, and a seven-item control grid. Below 900px the cards stack; below 620px the topbar shed its long title.
 
 Overlay is a fixed broadcast object, not a responsive page: the bug sits at 48,48 on a 1920×1080 transparent field, 120px tall, 780–1100px wide. The logo plate is 120×120; the name column flexes; the game column is 74px and the point column 104px. The handle sits 12px under the bar.
+
+The lower third is a second fixed object at the bottom-left: 48px from the left, 96px from the bottom, 132px tall, 780–1100px wide, a 132px logo plate. It shows the same paper bar as the scorebug and is independent of the scorebug's visibility. It is either the same page as the scorebug (`/<slug>`, default) or its own source (`/<slug>/lowerthird`); `?lt=0` suppresses it on the scorebug page.
 
 Breakpoints: 900px (master tools/lanes, controller stack), 760px (lane keypad wraps), 620px (controller title), 520px (master short status). Spacing runs 4/8/12/16/24/40, with more space above a section heading than below it.
 
@@ -230,7 +258,10 @@ The whole system uses a two-pixel radius on buttons, cells, cards, dialogs, badg
 The on-air object: a white 120px bar at 48,48, a 120×120 logo plate (uploaded image contained inside 14px padding, or a Bug Black fallback block with PS initials), two full team names with a pink serve dot, and two black numeric columns (game, point). Names auto-shrink; numbers are white tabular mono. Hairlines are Bug Line. The optional handle is 18px white with a thin shadow. Set-won dots are off by default.
 
 ### Signature: The Court Lane
-The master's instrument row: court number, LIVE/HIDDEN paper badge, vMix marker, set score, phase, tools, then two team rows with paper game/point cells and inline point keys. It is not a card; it is a strip of hardware.
+The master's instrument row: court number, LIVE/HIDDEN paper badge, vMix marker, set score, LT marker, phase, tools, then two team rows with paper game/point cells and inline point keys. It is not a card; it is a strip of hardware.
+
+### Signature: The Lower Third
+A white 132px bar at the bottom-left, a 132px logo plate, a mono kicker, a Barlow 800 title, and a Barlow 500 subtitle. It is the scorebug's paper language moved to the lower third of the frame. Title and subtitle shrink rather than truncate; empty lines disappear. It fades in (180ms) and out (140ms), never slides or wipes.
 
 ## Do's and Don'ts
 
@@ -242,12 +273,15 @@ The master's instrument row: court number, LIVE/HIDDEN paper badge, vMix marker,
 - **Do** use a two-pixel radius and one hairline border everywhere.
 - **Do** keep the console flat and let tone carry depth.
 - **Do** keep the scorebug at 48,48, 120px tall, 780–1100px wide, with names that shrink rather than truncate.
+- **Do** keep the lower third at the bottom-left (48px left, 96px bottom, 132px tall) with the same paper language as the scorebug.
+- **Do** keep lower-third visibility and content out of score undo; they are presentation state.
 
 ### Don't:
 - **Don't** add gradients, glass, blur, or glow to console surfaces.
 - **Don't** use green, pink, or any hue as a general status accent; LIVE and MATCH OVER are ink/paper, not colored.
 - **Don't** put a resting drop shadow on a lane, card, input, or button.
 - **Don't** use a display or decorative face for micro labels; labels are mono uppercase.
-- **Don't** truncate on-air names with an ellipsis.
+- **Don't** truncate on-air names or lower-third text with an ellipsis.
+- **Don't** show a lower third without a title, or let it slide/wipe in; use the short fade.
 - **Don't** replace the authored racket or undo SVGs with emoji or a glyph font.
 - **Don't** round beyond two pixels or turn status dots into pills.

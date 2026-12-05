@@ -19,6 +19,18 @@ function sanitizeName(value) {
     .slice(0, 40);
 }
 
+function sanitizeText(value, max) {
+  return String(value == null ? '' : value)
+    .replace(/[\u0000-\u001F\u007F]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, max);
+}
+
+function createLowerThird() {
+  return { visible: false, kicker: '', title: '', subtitle: '' };
+}
+
 function createTeam(name) {
   return {
     name: sanitizeName(name),
@@ -44,6 +56,7 @@ function createMatch(nameA, nameB) {
     },
     phase: 'playing',
     visible: true,
+    lowerThird: createLowerThird(),
     lastOverlaySeen: 0
   };
 }
@@ -237,6 +250,19 @@ function applyAction(match, body) {
       return ok();
     }
 
+    case 'lowerThird': {
+      const lt = match.lowerThird || (match.lowerThird = createLowerThird());
+      if (body.kicker !== undefined) lt.kicker = sanitizeText(body.kicker, 28);
+      if (body.title !== undefined) lt.title = sanitizeText(body.title, 60);
+      if (body.subtitle !== undefined) lt.subtitle = sanitizeText(body.subtitle, 80);
+      const on = body.visible === undefined ? !lt.visible : Boolean(body.visible);
+      if (on && !lt.title) {
+        return bad('bad_action', 'Isi judul lower third dulu.');
+      }
+      lt.visible = on;
+      return ok();
+    }
+
     case 'reset': {
       resetScores(match, false);
       return ok();
@@ -256,7 +282,9 @@ module.exports = {
   POINTS,
   SETS_TO_WIN,
   sanitizeName,
+  sanitizeText,
   createTeam,
+  createLowerThird,
   createMatch,
   snapshot,
   restore,
