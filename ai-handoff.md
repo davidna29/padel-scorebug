@@ -2,7 +2,17 @@
 
 ## Status
 
-Implemented, verified, documented. Version **1.3.0** keeps the 96px content-width scorebug and refines the metal lower third: a 1500×300 frame, Team A left, Team B right with centered auto-fit 48px names, the global brand logo on a white plate, a black kicker tab, and a center-out + shine entrance. The product brief is `scoreboardpadel.md`; product truth is `PRODUCT.md`; the visual system is `DESIGN.md`. A fresh runtime starts with one empty `match1`; `data/` is gitignored and the screenshots are local QA evidence.
+Implemented, verified, documented. Version **1.3.1** keeps the 96px content-width scorebug and the metal lower third: a 1500×300 frame, Team A left, Team B right with centered auto-fit 48px names, the global brand logo on a white plate, a black kicker tab, and a center-out + shine entrance. The product brief is `scoreboardpadel.md`; product truth is `PRODUCT.md`; the visual system is `DESIGN.md`. A fresh runtime starts with one empty `match1`; `data/` is gitignored and the screenshots are local QA evidence.
+
+### 1.3.1 audit fixes
+
+- Master now applies `persistError` on `unchanged` polls and merges a lightweight `live` map, so the persistence warning and vMix marker stay accurate.
+- `lowerThird` and `format` validate the whole patch before committing; rejected requests no longer partially mutate state.
+- Clearing all names (or `resetAll`) hides a lower third that has no overrides; the LT pages no longer treat the scorebug's `TIM A/B` fallback as content.
+- SVG uploads reject `foreignObject`/`iframe`/`embed`/`object`, slash-prefixed event handlers, and script schemes; `/brand/logo` SVG responses add a sandbox CSP + `nosniff`.
+- Mutating `POST`/`DELETE` with a cross-site `Origin` are rejected `403 forbidden`; non-browser clients (no `Origin`, e.g. curl) still work.
+- A restart child retries `EADDRINUSE` briefly so it can outlive the parent's port release.
+- Rapid taps are only debounced per control (250ms) instead of dropping unrelated actions; logo images fall back to `PS` on load error; malformed percent-slugs return `400`, not `500`; format settings that are operator references are documented as such.
 
 - Server: `server.js` (zero dependencies)
 - Engine: `score.js`

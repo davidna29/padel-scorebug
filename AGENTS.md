@@ -54,7 +54,7 @@ Or double-click `start-mac.command` / `start-windows.bat`. Both open the master 
 8. **Slug:** `^[a-z0-9][a-z0-9-]{0,23}$`; reserved words rejected; max 8 courts; the last remaining court cannot be deleted (`409 last_match`).
 9. **Team names are untrusted:** render via `textContent`/escaping, `maxlength` 40. The overlay shrinks names to fit; it never ellipsizes.
 10. **Lower third is presentation, not score.** `match.lowerThird = { visible, kicker, title, subtitle }` is persisted and server-authoritative, but `visible`/`lowerThird` never consume a score undo slot. `title`/`subtitle` are the left/right overrides; empty means use the match team names. Showing requires a team name or an override. The center plate carries the global brand logo (fallback PS); there is no generic padel emblem. Names are centered in their wings and auto-fit to 48px; there are no TIM A/TIM B labels. Text is sanitized and rendered via `textContent`.
-11. **LAN trust model:** no auth. Never port-forward or expose to the internet.
+11. **LAN trust model:** no auth. Never port-forward or expose to the internet. Mutating `POST`/`DELETE` requests with a cross-site `Origin` are rejected `403 forbidden`; GET stays open for overlays.
 
 ## Verification
 

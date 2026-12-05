@@ -314,7 +314,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 (function () {
   'use strict';
 
-  var APP_VER = '1.3.0';
+  var APP_VER = '1.3.1';
   var slug = decodeURIComponent(location.pathname.replace(/^\/+/, '').replace(/\/+$/, ''));
   var params = new URLSearchParams(location.search);
   var showSets = params.get('sets') === '1';
@@ -422,14 +422,29 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
         logoImg = document.createElement('img');
         logoImg.id = 'logoImg';
         logoImg.alt = '';
+        logoImg.onload = function () {
+          delete logoImg.dataset.failed;
+          logoImg.style.display = 'block';
+          logoFallback.style.display = 'none';
+        };
+        logoImg.onerror = function () {
+          logoImg.dataset.failed = '1';
+          logoImg.style.display = 'none';
+          logoFallback.style.display = 'grid';
+        };
         logoCell.insertBefore(logoImg, logoCell.firstChild);
       }
       if (logoImg.getAttribute('data-src') !== url) {
         logoImg.setAttribute('data-src', url);
         logoImg.src = url;
       }
-      logoImg.style.display = 'block';
-      logoFallback.style.display = 'none';
+      if (logoImg.dataset.failed) {
+        logoImg.style.display = 'none';
+        logoFallback.style.display = 'grid';
+      } else {
+        logoImg.style.display = 'block';
+        logoFallback.style.display = 'none';
+      }
     } else {
       if (logoImg && logoImg.parentNode) {
         logoImg.parentNode.removeChild(logoImg);
@@ -477,14 +492,29 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       if (!ltLogoImg) {
         ltLogoImg = document.createElement('img');
         ltLogoImg.alt = '';
+        ltLogoImg.onload = function () {
+          delete ltLogoImg.dataset.failed;
+          ltLogoImg.style.display = 'block';
+          ltLogoFallback.style.display = 'none';
+        };
+        ltLogoImg.onerror = function () {
+          ltLogoImg.dataset.failed = '1';
+          ltLogoImg.style.display = 'none';
+          ltLogoFallback.style.display = 'grid';
+        };
         ltLogoEl.insertBefore(ltLogoImg, ltLogoEl.firstChild);
       }
       if (ltLogoImg.getAttribute('data-src') !== url) {
         ltLogoImg.setAttribute('data-src', url);
         ltLogoImg.src = url;
       }
-      ltLogoImg.style.display = 'block';
-      ltLogoFallback.style.display = 'none';
+      if (ltLogoImg.dataset.failed) {
+        ltLogoImg.style.display = 'none';
+        ltLogoFallback.style.display = 'grid';
+      } else {
+        ltLogoImg.style.display = 'block';
+        ltLogoFallback.style.display = 'none';
+      }
     } else {
       if (ltLogoImg && ltLogoImg.parentNode) {
         ltLogoImg.parentNode.removeChild(ltLogoImg);
@@ -501,8 +531,10 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       return;
     }
     var lt = MATCH.lowerThird || {};
-    var left = String(lt.title || teamName(0) || 'TIM A').trim();
-    var right = String(lt.subtitle || teamName(1) || 'TIM B').trim();
+    // Do not treat the scorebug's "TIM A/B" placeholder as lower-third
+    // content: with no team name and no override there is nothing to show.
+    var left = String(lt.title || teamName(0) || '').trim();
+    var right = String(lt.subtitle || teamName(1) || '').trim();
     var kicker = String(lt.kicker || '').trim();
 
     if (!lt.visible || (!left && !right)) {
@@ -551,7 +583,14 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       textWidth(names[0], 24, 700, FONT_SANS, '-0.015em'),
       textWidth(names[1], 24, 700, FONT_SANS, '-0.015em')
     );
-    var nameCol = maxName + 52 + (showSets ? 40 : 0);
+    var wins0 = m.setsWon ? m.setsWon[0] : 0;
+    var wins1 = m.setsWon ? m.setsWon[1] : 0;
+    var maxWins = Math.max(wins0, wins1, 0);
+    // 10px padding + 7px dot + 5px gap, sized to the team with the most sets.
+    var setsWidth = showSets
+      ? (10 + (maxWins > 0 ? maxWins * 7 + (maxWins - 1) * 5 : 0))
+      : 0;
+    var nameCol = maxName + 52 + setsWidth;
     var width = Math.max(320, Math.min(980, 96 + nameCol + 60 + 84));
     bugEl.style.width = Math.round(width) + 'px';
 

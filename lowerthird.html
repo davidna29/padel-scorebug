@@ -199,7 +199,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 (function () {
   'use strict';
 
-  var APP_VER = '1.3.0';
+  var APP_VER = '1.3.1';
   var slug = '';
   try {
     var m = location.pathname.match(/^\/([^/]+)\/lowerthird\/?$/);
@@ -244,14 +244,29 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       if (!logoImg) {
         logoImg = document.createElement('img');
         logoImg.alt = '';
+        logoImg.onload = function () {
+          delete logoImg.dataset.failed;
+          logoImg.style.display = 'block';
+          logoFallback.style.display = 'none';
+        };
+        logoImg.onerror = function () {
+          logoImg.dataset.failed = '1';
+          logoImg.style.display = 'none';
+          logoFallback.style.display = 'grid';
+        };
         logoEl.insertBefore(logoImg, logoEl.firstChild);
       }
       if (logoImg.getAttribute('data-src') !== url) {
         logoImg.setAttribute('data-src', url);
         logoImg.src = url;
       }
-      logoImg.style.display = 'block';
-      logoFallback.style.display = 'none';
+      if (logoImg.dataset.failed) {
+        logoImg.style.display = 'none';
+        logoFallback.style.display = 'grid';
+      } else {
+        logoImg.style.display = 'block';
+        logoFallback.style.display = 'none';
+      }
     } else {
       if (logoImg && logoImg.parentNode) {
         logoImg.parentNode.removeChild(logoImg);
@@ -264,8 +279,9 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   function render() {
     if (!MATCH) return;
     var lt = MATCH.lowerThird || {};
-    var left = String(lt.title || teamName(0) || 'TIM A').trim();
-    var right = String(lt.subtitle || teamName(1) || 'TIM B').trim();
+    // Missing team name + missing override means there is no wing content.
+    var left = String(lt.title || teamName(0) || '').trim();
+    var right = String(lt.subtitle || teamName(1) || '').trim();
     var kicker = String(lt.kicker || '').trim();
     var on = Boolean(lt.visible) && Boolean(left || right);
 

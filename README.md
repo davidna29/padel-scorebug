@@ -202,7 +202,7 @@ State match menyimpan `points` (label tampilan) dan `tbPoints` (angka tie-break)
 | `set(team)` | Mencatat set. Saat tie-break, skor set memakai `tbPoints`; selain itu memakai `games`. Jika seri, tim yang ditekan diberi +1 agar set selalu decisive. Game/poin/tb direset; cek best-of (2 set) → `phase`. |
 | `tb(on/off)` | Mengaktifkan/mematikan tie-break; reset `tbPoints` saat aktif. |
 | `serve(team?)` | Dengan `team`: set serve ke tim itu. Tanpa `team`: toggle. |
-| `format(...)` | `advantage`, `gamesPerSet` (4–9), `superTiebreak`, `tbTarget` (5–15). |
+| `format(...)` | `advantage`, `gamesPerSet` (4–9), `superTiebreak`, `tbTarget` (5–15). Hanya `advantage` yang mengubah tombol/validasi; `gamesPerSet`, `tbTarget`, dan `superTiebreak` adalah referensi operator — transisi Game/Set tetap manual. |
 | `names(...)` | Ubah nama tim; nama masuk riwayat (maks 40 entri). |
 | `visible(...)` | Toggle tampil/sembunyi scorebug. |
 | `lowerThird(...)` | Atur `kicker` (28), `title` (60, override Tim A/kiri), `subtitle` (80, override Tim B/kanan), dan `visible`. Kosong = pakai nama tim. `visible` tanpa nilai = toggle; menampilkan butuh nama tim atau override. |
@@ -243,7 +243,7 @@ State match menyimpan `points` (label tampilan) dan `tbPoints` (angka tie-break)
 
 ## Referensi API
 
-Semua respons memakai `Cache-Control: no-store` dan `Access-Control-Allow-Origin: *` (LAN tepercaya). Error memakai amplop seragam:
+Semua respons memakai `Cache-Control: no-store` dan `Access-Control-Allow-Origin: *` untuk GET (LAN tepercaya). `POST`/`DELETE` dengan header `Origin` lintas situs ditolak `403 forbidden`, jadi halaman web lain tidak bisa mereset/menghapus match; klien non-browser tanpa `Origin` (mis. curl) tetap jalan. Error memakai amplop seragam:
 
 ```json
 { "ok": false, "error": "bad_action", "message": "Aksi tidak dikenal." }
@@ -315,6 +315,7 @@ curl -s -X DELETE localhost:3000/api/m/match1
 | `last_match` | 409 | Match terakhir tidak boleh dihapus |
 | `body_too_large` | 413 | Body melebihi batas |
 | `bad_image` | 400 | Logo bukan PNG/JPEG/SVG yang valid atau berisi skrip |
+| `forbidden` | 403 | Mutasi lintas situs (header `Origin` tidak cocok) |
 | `internal` | 500 | Kesalahan server |
 
 Batas body: **64KB** untuk endpoint umum, **512KB** untuk `/api/brand` (logo ≤200KB + overhead base64). Slug: `^[a-z0-9][a-z0-9-]{0,23}$`; kata terlarang `api, assets, fonts, controller, overlay, timer, data.js, favicon`.
@@ -370,12 +371,12 @@ Contoh state:
 ## Brand & logo
 
 - Logo global untuk scorebug dan plate tengah lower third di semua lapangan, diunggah dari dialog **Server** di master.
-- Format: PNG, JPEG, atau SVG (disanitasi: `<script>`, event handler `on*=`, dan `javascript:` ditolak).
+- Format: PNG, JPEG, atau SVG (disanitasi: `<script>`, `foreignObject`/`iframe`/`embed`/`object`, event handler `on*=`, dan skema `javascript:`/`vbscript:`/`data:text/html` ditolak). Respons SVG diberi `Content-Security-Policy: … sandbox` + `X-Content-Type-Options: nosniff` agar skrip tidak bisa jalan meski URL logo dibuka langsung.
 - Batas ukuran: **200KB**. Magic bytes PNG/JPEG diverifikasi; file palsu ditolak dan logo lama tetap dipakai.
 - Ditulis atomik ke `data/brand.<png|jpg|svg>`; hash = 8 hex pertama SHA-256.
 - Overlay hanya menerima `{ logoUrl, handle }`; byte gambar tidak pernah masuk payload polling.
 - URL `/brand/logo?v=<hash>` memakai `Cache-Control: public, max-age=31536000, immutable`; `v` yang tidak cocok → `404`.
-- Tanpa logo, blok kiri memakai fallback blok hitam dengan inisial `PS`, jadi scorebug tidak pernah rusak. Lower third memakai logo brand yang sama di plate tengah; bila kosong, fallback `PS`.
+- Tanpa logo, blok kiri memakai fallback blok hitam dengan inisial `PS`, jadi scorebug tidak pernah rusak. Jika file logo hilang/gagal dimuat (`img.onerror`), overlay juga kembali ke `PS`. Lower third memakai logo brand yang sama di plate tengah; bila kosong, fallback `PS`.
 - Handle: trim, maksimal 40 karakter, karakter kontrol dibuang; kosong = watermark disembunyikan.
 
 Upload via API:

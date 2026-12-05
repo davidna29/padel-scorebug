@@ -15,7 +15,7 @@ const crypto = require('crypto');
 const { spawn } = require('child_process');
 const score = require('./score');
 
-const APP_VER = '1.3.0';
+const APP_VER = '1.3.1';
 const PORT = parseInt(process.env.PORT || '3000', 10);
 const ROOT = __dirname;
 const DATA_DIR = path.join(ROOT, 'data');
@@ -110,9 +110,9 @@ function normalizeState(raw) {
     m.teams = m.teams.map((t, i) => ({
       name: score.sanitizeName(t && t.name),
       players: Array.isArray(t && t.players) ? t.players.slice(0, 4) : [],
-      games: Number.isFinite(t && t.games) ? t.games : 0,
+      games: Number.isFinite(t && t.games) ? Math.max(0, Math.trunc(t.games)) : 0,
       points: score.POINTS.includes(t && t.points) ? t.points : '0',
-      tbPoints: Number.isFinite(t && t.tbPoints) ? t.tbPoints : 0
+      tbPoints: Number.isFinite(t && t.tbPoints) ? Math.max(0, Math.trunc(t.tbPoints)) : 0
     }));
     if (!Array.isArray(m.sets)) m.sets = [];
     m.sets = m.sets
@@ -133,10 +133,17 @@ function normalizeState(raw) {
     m.phase = ['playing', 'setBreak', 'matchOver'].includes(m.phase) ? m.phase : 'playing';
     m.lastOverlaySeen = Number.isFinite(m.lastOverlaySeen) ? m.lastOverlaySeen : 0;
     m.rev = Number.isFinite(m.rev) ? m.rev : 1;
-    m.format = Object.assign(
-      { advantage: true, gamesPerSet: 6, superTiebreak: true, tbTarget: 7 },
-      m.format && typeof m.format === 'object' ? m.format : {}
-    );
+    const fmt = m.format && typeof m.format === 'object' ? m.format : {};
+    m.format = {
+      advantage: fmt.advantage === undefined ? true : Boolean(fmt.advantage),
+      gamesPerSet: (Number.isFinite(fmt.gamesPerSet) && fmt.gamesPerSet >= 4 && fmt.gamesPerSet <= 9)
+        ? Math.trunc(fmt.gamesPerSet)
+        : 6,
+      superTiebreak: fmt.superTiebreak === undefined ? true : Boolean(fmt.superTiebreak),
+      tbTarget: (Number.isFinite(fmt.tbTarget) && fmt.tbTarget >= 5 && fmt.tbTarget <= 15)
+        ? Math.trunc(fmt.tbTarget)
+        : 7
+    };
   }
   return next;
 }
@@ -270,6 +277,30 @@ function sortedSlugs() {
     if (na !== nb) return na - nb;
     return a.localeCompare(b);
   });
+}
+
+/** Freshness map used by the master poll even when the global rev is unchanged. */
+function liveMap() {
+  const out = {};
+  const t = now();
+  for (const slug of Object.keys(STATE.matches)) {
+    const m = STATE.matches[slug];
+    out[slug] = m.lastOverlaySeen > 0 && t - m.lastOverlaySeen < 3000;
+  }
+  return out;
+}
+
+/** Reject cross-site browser mutations (CSRF) without breaking LAN scripts. */
+function originAllowed(req) {
+  const origin = req.headers.origin;
+  if (!origin) return true;
+  const host = req.headers.host;
+  if (!host) return false;
+  try {
+    return new URL(origin).host.toLowerCase() === host.toLowerCase();
+  } catch (_) {
+    return false;
+  }
 }
 
 function autoSlug() {
@@ -429,7 +460,14 @@ function applyMatchAction(slug, match, body) {
 function handleMatches(req, res, url) {
   const revParam = url.searchParams.get('rev');
   if (revParam !== null && Number(revParam) === STATE.rev) {
-    sendJson(res, 200, { unchanged: true, rev: STATE.rev, serverNow: now(), appVer: APP_VER, persistError });
+    sendJson(res, 200, {
+      unchanged: true,
+      rev: STATE.rev,
+      serverNow: now(),
+      appVer: APP_VER,
+      persistError,
+      live: liveMap()
+    });
     return;
   }
   sendJson(res, 200, {
@@ -444,7 +482,9 @@ function handleMatches(req, res, url) {
 }
 
 function handleMatchState(req, res, url, rawSlug) {
-  const slug = decodeURIComponent(rawSlug);
+  // route() already decoded the pathname; decoding again could throw on a
+  // stray percent and turn a bad slug into a 500.
+  const slug = rawSlug;
   if (!validSlug(slug)) {
     sendError(res, 400, 'slug_invalid', 'Slug tidak valid.');
     return;
@@ -548,7 +588,7 @@ function handleCreateMatch(req, res) {
 }
 
 function handleDeleteMatch(req, res, rawSlug) {
-  const slug = decodeURIComponent(rawSlug);
+  const slug = rawSlug;
   if (!validSlug(slug)) {
     sendError(res, 400, 'slug_invalid', 'Slug tidak valid.');
     return;
@@ -575,17 +615,17 @@ function handleBrand(req, res) {
       return;
     }
     body = body && typeof body === 'object' ? body : {};
-    let changed = false;
-
-    if (body.handle !== undefined) {
-      const handle = String(body.handle)
+    const hasHandle = body.handle !== undefined;
+    let nextHandle;
+    if (hasHandle) {
+      nextHandle = String(body.handle)
         .replace(/[\u0000-\u001F\u007F]/g, '')
         .trim()
         .slice(0, 40);
-      STATE.brand.handle = handle;
-      changed = true;
     }
 
+    // Decode and write the logo first; never commit a partial brand update.
+    let nextLogo = null;
     if (body.logoDataUrl !== undefined && body.logoDataUrl !== null && body.logoDataUrl !== '') {
       const parsed = decodeLogo(body.logoDataUrl);
       if (!parsed.ok) {
@@ -610,19 +650,23 @@ function handleBrand(req, res) {
         sendError(res, 400, 'bad_image', `Logo gagal disimpan: ${err.message}`);
         return;
       }
-      const oldFile = STATE.brand.logoFile;
-      STATE.brand.logoFile = filename;
-      STATE.brand.logoHash = hash;
-      if (oldFile && oldFile !== filename) {
-        try { fs.unlinkSync(path.join(DATA_DIR, path.basename(oldFile))); } catch (_) { /* ignore */ }
-      }
-      changed = true;
+      nextLogo = { filename, hash, oldFile: STATE.brand.logoFile };
     }
 
-    if (!changed) {
+    if (!hasHandle && !nextLogo) {
       sendError(res, 400, 'bad_action', 'Tidak ada perubahan brand.');
       return;
     }
+
+    if (hasHandle) STATE.brand.handle = nextHandle;
+    if (nextLogo) {
+      STATE.brand.logoFile = nextLogo.filename;
+      STATE.brand.logoHash = nextLogo.hash;
+      if (nextLogo.oldFile && nextLogo.oldFile !== nextLogo.filename) {
+        try { fs.unlinkSync(path.join(DATA_DIR, path.basename(nextLogo.oldFile))); } catch (_) { /* ignore */ }
+      }
+    }
+
     STATE.rev += 1;
     saveState();
     sendJson(res, 200, { ok: true, brand: publicBrand() });
@@ -676,12 +720,16 @@ function decodeLogo(dataUrl) {
     }
     return { ok: true, buffer, ext: 'jpg' };
   }
-  // SVG: text-only, reject scripting vectors.
+  // SVG: text-only, reject scripting vectors. A slash/colon before `on…=`
+  // would otherwise slip past a plain whitespace test (`<svg/onload=…>`).
   const svg = buffer.toString('utf8');
   if (!/<svg[\s>]/i.test(svg)) {
     return { ok: false, error: 'bad', message: 'SVG tidak valid.' };
   }
-  if (/<script[\s>]/i.test(svg) || /\son[a-z]+\s*=/i.test(svg) || /javascript:/i.test(svg)) {
+  const dangerousTag = /<\s*(script|foreignObject|iframe|embed|object)\b/i;
+  const eventAttr = /(?:^|[\s/<])on[a-z]+\s*=/i;
+  const scriptScheme = /(?:javascript|vbscript|data\s*:\s*text\/html)\s*:/i;
+  if (dangerousTag.test(svg) || eventAttr.test(svg) || scriptScheme.test(svg)) {
     return { ok: false, error: 'bad', message: 'SVG berisi skrip dan ditolak.' };
   }
   return { ok: true, buffer, ext: 'svg' };
@@ -710,11 +758,20 @@ function handleLogo(req, res, url) {
       return;
     }
     const ext = path.extname(filename).toLowerCase();
-    res.writeHead(200, Object.assign({}, CORS, {
+    const headers = Object.assign({}, CORS, {
       'Content-Type': MIME[ext] || 'application/octet-stream',
       'Cache-Control': 'public, max-age=31536000, immutable',
-      'Content-Length': buf.length
-    }));
+      'Content-Length': buf.length,
+      'X-Content-Type-Options': 'nosniff'
+    });
+    if (ext === '.svg') {
+      // The logo is also reachable by direct navigation; sandbox it so a
+      // submitted SVG can never run script in this origin.
+      headers['Content-Security-Policy'] =
+        "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox";
+      headers['Content-Disposition'] = 'inline; filename="brand.svg"';
+    }
+    res.writeHead(200, headers);
     res.end(buf);
   });
 }
@@ -749,7 +806,7 @@ function handleRestart(req, res) {
         stdio: 'ignore',
         cwd: __dirname,
         windowsHide: true,
-        env: process.env
+        env: Object.assign({}, process.env, { PADEL_RESTART: '1' })
       }).unref();
     } catch (err) {
       console.error('[restart] gagal spawn:', err.message);
@@ -857,6 +914,14 @@ function route(req, res, url) {
     return;
   }
 
+  // Browsers send Origin on cross-site POST/DELETE; reject those so another
+  // page cannot reset or delete LAN matches. Non-browser clients send none.
+  if ((req.method === 'POST' || req.method === 'DELETE') &&
+      pathname.startsWith('/api/') && !originAllowed(req)) {
+    sendError(res, 403, 'forbidden', 'Permintaan lintas situs ditolak.');
+    return;
+  }
+
   if (pathname === '/api/matches' && req.method === 'GET') return handleMatches(req, res, url);
   if (pathname === '/api/match' && req.method === 'POST') return handleCreateMatch(req, res);
   if (pathname === '/api/server' && req.method === 'GET') return handleServerInfo(req, res);
@@ -932,17 +997,10 @@ const server = http.createServer((req, res) => {
   }
 });
 
-server.on('error', (err) => {
-  if (err.code === 'EADDRINUSE') {
-    console.error(`\n  Port ${PORT} sedang dipakai.`);
-    console.error('  Matikan proses lama dulu, atau jalankan dengan PORT lain.\n');
-    process.exit(1);
-  }
-  console.error(err);
-  process.exit(1);
-});
+const CAN_RETRY_BIND = process.env.PADEL_RESTART === '1';
+let listenAttempts = 0;
 
-server.listen(PORT, () => {
+function announce() {
   const ips = lanIPs();
   console.log('');
   console.log(`  PADEL SCOREBUG  v${APP_VER}`);
@@ -953,7 +1011,30 @@ server.listen(PORT, () => {
   console.log(`  Data      ${STATE_FILE}`);
   console.log('  Ctrl+C untuk berhenti.');
   console.log('');
+}
+
+function listen() {
+  server.listen(PORT, announce);
+}
+
+server.on('error', (err) => {
+  if (err.code === 'EADDRINUSE') {
+    // A restart child can briefly race the parent's port release; retry a few
+    // times before giving up.
+    if (CAN_RETRY_BIND && listenAttempts < 12) {
+      listenAttempts += 1;
+      setTimeout(listen, 300);
+      return;
+    }
+    console.error(`\n  Port ${PORT} sedang dipakai.`);
+    console.error('  Matikan proses lama dulu, atau jalankan dengan PORT lain.\n');
+    process.exit(1);
+  }
+  console.error(err);
+  process.exit(1);
 });
+
+listen();
 
 function shutdown(signal) {
   console.log(`\n[${signal}] menyimpan state...`);

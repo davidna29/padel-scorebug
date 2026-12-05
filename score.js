@@ -114,6 +114,19 @@ function bad(error, message) {
   return { ok: false, error, message };
 }
 
+/** A finished match stays finished; other actions only revive a live one. */
+function playingPhase(match) {
+  if (match.phase !== 'matchOver') match.phase = 'playing';
+}
+
+/** Hide a visible lower third that no longer has names or overrides to show. */
+function hideLowerThirdIfEmpty(match) {
+  const lt = match.lowerThird;
+  if (!lt || !lt.visible) return;
+  const hasTeam = Array.isArray(match.teams) && match.teams.some((t) => t && t.name);
+  if (!lt.title && !lt.subtitle && !hasTeam) lt.visible = false;
+}
+
 /**
  * Apply one operator action.
  * @param {object} match
@@ -134,7 +147,7 @@ function applyAction(match, body) {
         return bad('bad_action', 'Mode golden point tidak memakai AD.');
       }
       match.teams[team].points = value;
-      match.phase = 'playing';
+      playingPhase(match);
       return ok();
     }
 
@@ -142,7 +155,7 @@ function applyAction(match, body) {
       if (!validTeam) return bad('bad_action', 'Tim tidak valid.');
       if (!match.tiebreak) return bad('bad_action', 'Mode tie-break tidak aktif.');
       match.teams[team].tbPoints += 1;
-      match.phase = 'playing';
+      playingPhase(match);
       return ok();
     }
 
@@ -155,7 +168,7 @@ function applyAction(match, body) {
       match.teams[1].tbPoints = 0;
       match.tiebreak = false;
       match.serving = 1 - match.serving;
-      match.phase = 'playing';
+      playingPhase(match);
       return ok();
     }
 
@@ -197,7 +210,7 @@ function applyAction(match, body) {
         match.teams[0].tbPoints = 0;
         match.teams[1].tbPoints = 0;
       }
-      match.phase = 'playing';
+      playingPhase(match);
       return ok();
     }
 
@@ -209,23 +222,29 @@ function applyAction(match, body) {
 
     case 'format': {
       const patch = body.format && typeof body.format === 'object' ? body.format : body;
-      if (patch.advantage !== undefined) {
-        match.format.advantage = Boolean(patch.advantage);
-      }
+      // Validate the whole patch first so a rejected request changes nothing.
+      const next = {
+        advantage: patch.advantage === undefined
+          ? match.format.advantage
+          : Boolean(patch.advantage),
+        gamesPerSet: match.format.gamesPerSet,
+        superTiebreak: patch.superTiebreak === undefined
+          ? match.format.superTiebreak
+          : Boolean(patch.superTiebreak),
+        tbTarget: match.format.tbTarget
+      };
       if (patch.gamesPerSet !== undefined) {
         const n = parseInt(patch.gamesPerSet, 10);
         if (!(n >= 4 && n <= 9)) return bad('bad_action', 'Games per set harus 4–9.');
-        match.format.gamesPerSet = n;
-      }
-      if (patch.superTiebreak !== undefined) {
-        match.format.superTiebreak = Boolean(patch.superTiebreak);
+        next.gamesPerSet = n;
       }
       if (patch.tbTarget !== undefined) {
         const n = parseInt(patch.tbTarget, 10);
         if (!(n >= 5 && n <= 15)) return bad('bad_action', 'Target tie-break harus 5–15.');
-        match.format.tbTarget = n;
+        next.tbTarget = n;
       }
-      match.phase = 'playing';
+      match.format = next;
+      playingPhase(match);
       return ok();
     }
 
@@ -242,6 +261,7 @@ function applyAction(match, body) {
       } else {
         return bad('bad_action', 'Nama tim tidak valid.');
       }
+      hideLowerThirdIfEmpty(match);
       return ok();
     }
 
@@ -251,18 +271,26 @@ function applyAction(match, body) {
     }
 
     case 'lowerThird': {
-      const lt = match.lowerThird || (match.lowerThird = createLowerThird());
-      if (body.kicker !== undefined) lt.kicker = sanitizeText(body.kicker, 28);
-      if (body.title !== undefined) lt.title = sanitizeText(body.title, 60);
-      if (body.subtitle !== undefined) lt.subtitle = sanitizeText(body.subtitle, 80);
-      const on = body.visible === undefined ? !lt.visible : Boolean(body.visible);
+      const cur = match.lowerThird || createLowerThird();
+      // Build the candidate first; only commit it when the request is valid.
+      const next = {
+        visible: cur.visible,
+        kicker: cur.kicker,
+        title: cur.title,
+        subtitle: cur.subtitle
+      };
+      if (body.kicker !== undefined) next.kicker = sanitizeText(body.kicker, 28);
+      if (body.title !== undefined) next.title = sanitizeText(body.title, 60);
+      if (body.subtitle !== undefined) next.subtitle = sanitizeText(body.subtitle, 80);
+      const on = body.visible === undefined ? !cur.visible : Boolean(body.visible);
       if (on) {
-        const hasTeam = match.teams.some((t) => t && t.name);
-        if (!lt.title && !lt.subtitle && !hasTeam) {
+        const hasTeam = Array.isArray(match.teams) && match.teams.some((t) => t && t.name);
+        if (!next.title && !next.subtitle && !hasTeam) {
           return bad('bad_action', 'Isi nama tim atau teks lower third dulu.');
         }
       }
-      lt.visible = on;
+      next.visible = on;
+      match.lowerThird = next;
       return ok();
     }
 
@@ -273,6 +301,7 @@ function applyAction(match, body) {
 
     case 'resetAll': {
       resetScores(match, true);
+      hideLowerThirdIfEmpty(match);
       return ok();
     }
 
