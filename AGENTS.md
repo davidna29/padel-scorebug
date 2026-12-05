@@ -59,8 +59,8 @@ Or double-click `start-mac.command` / `start-windows.bat`. Both open the master 
 node --check score.js
 node --check server.js
 
-# design detector (this repo's hookless web build)
-node /Users/admin/.config/opencode/skills/impeccable/scripts/detect.mjs --json master.html controller.html overlay.html
+# design detector (if the Impeccable skill is installed; target the three pages)
+node <impeccable-skill>/scripts/detect.mjs --json master.html controller.html overlay.html
 ```
 
 Quick API smoke (server running):
