@@ -19,7 +19,7 @@ Or double-click `start-mac.command` / `start-windows.bat`. Both open the master 
 ## Stack
 
 - Node.js built-in `http`, `fs`, `os`, `crypto`, `child_process`. **No npm dependencies.**
-- Four single-file pages with inline CSS/JS: `master.html`, `controller.html`, `overlay.html`, `lowerthird.html`. The static whitelist serves only those and `fonts/*`; do not add a build step or external CSS/JS.
+- Four single-file pages with inline CSS/JS: `master.html`, `controller.html`, `overlay.html`, `lowerthird.html`. The static whitelist serves only those, `fonts/*`, and `assets/lowerthird.svg`; do not add a build step or external CSS/JS.
 - Self-hosted fonts in `fonts/` (Barlow 400–800, Spline Sans Mono variable). No CDN; fully offline.
 - State is server-authoritative and replicated by polling (overlay 300ms, console 500ms, master 800ms).
 
@@ -31,8 +31,9 @@ Or double-click `start-mac.command` / `start-windows.bat`. Both open the master 
 | `score.js` | Score transition engine (points, games, sets, tie-break, format, reset) |
 | `master.html` | Control plane: all courts, create/delete, mini scoring, brand, server |
 | `controller.html` | Per-court operator console: giant point block, keypad, undo |
-| `overlay.html` | Transparent 1920×1080 96px scorebug at 48,48 (width follows longest name) + text-led lower third (auto when visible; `?lt=0` suppresses) |
-| `lowerthird.html` | Text-led lower-third-only source at 48px left / 96px bottom; 96px tall, no logo |
+| `overlay.html` | Transparent 1920×1080 96px scorebug at 48,48 (width follows longest name) + metal lower third (auto when visible; `?lt=0` suppresses) |
+| `lowerthird.html` | Metal lower-third-only source at 1500×300 centered bottom; Tim A left, Tim B right, padel emblem, no brand logo |
+| `assets/lowerthird.svg` | Transparent metal frame + padel racket/ball emblem for the lower third |
 | `data/matches.json` | Runtime state (atomic writes, debounced 400ms) |
 | `data/brand.<ext>` | Uploaded global logo (PNG/JPEG/SVG) |
 | `fonts/` | Self-hosted woff2 files |
@@ -52,7 +53,7 @@ Or double-click `start-mac.command` / `start-windows.bat`. Both open the master 
 7. **Brand is global** (one logo + handle for all courts). Logo bytes never enter polling payloads; only `{logoUrl, handle}` strings do.
 8. **Slug:** `^[a-z0-9][a-z0-9-]{0,23}$`; reserved words rejected; max 8 courts; the last remaining court cannot be deleted (`409 last_match`).
 9. **Team names are untrusted:** render via `textContent`/escaping, `maxlength` 40. The overlay shrinks names to fit; it never ellipsizes.
-10. **Lower third is presentation, not score.** `match.lowerThird = { visible, kicker, title, subtitle }` is persisted and server-authoritative, but `visible`/`lowerThird` never consume a score undo slot. A title is required before showing; text is sanitized and rendered via `textContent`.
+10. **Lower third is presentation, not score.** `match.lowerThird = { visible, kicker, title, subtitle }` is persisted and server-authoritative, but `visible`/`lowerThird` never consume a score undo slot. `title`/`subtitle` are the left/right overrides; empty means use the match team names. Showing requires a team name or an override. It has no brand logo; the padel emblem is generic. Text is sanitized and rendered via `textContent`.
 11. **LAN trust model:** no auth. Never port-forward or expose to the internet.
 
 ## Verification
@@ -72,7 +73,8 @@ curl -s localhost:3000/api/matches
 curl -s localhost:3000/api/m/match1/state
 curl -s -X POST localhost:3000/api/m/match1/state -H 'Content-Type: application/json' -d '{"action":"point","team":0,"value":"30"}'
 curl -s -X POST localhost:3000/api/m/match1/state -H 'Content-Type: application/json' -d '{"action":"undo"}'
-curl -s -X POST localhost:3000/api/m/match1/state -H 'Content-Type: application/json' -d '{"action":"lowerThird","visible":true,"kicker":"PEREMPAT FINAL","title":"TIM A / TIM B","subtitle":"Lapangan 1"}'
+curl -s -X POST localhost:3000/api/m/match1/state -H 'Content-Type: application/json' -d '{"action":"lowerThird","visible":true,"kicker":"PEREMPAT FINAL","title":"","subtitle":""}'
+curl -s -o /dev/null -w '%{http_code} %{content_type}\n' localhost:3000/assets/lowerthird.svg?v=2a86b034
 ```
 
 Failure matrix to preserve: corrupt JSON quarantine, read-only `data/` → `persistError:true` while running, payload >64KB → `413`, 9th court → `409 match_limit`, deleted court overlay → tidy 404, logo >200KB / fake magic bytes → rejected, long name shrinks without ellipsis.
@@ -86,11 +88,13 @@ Failure matrix to preserve: corrupt JSON quarantine, read-only `data/` → `pers
 - `EADDRINUSE` exits with a friendly message; kill the old PID before restarting.
 - Master uses a shared `.mono` token but the point-button class is `.pkey`, not `.pt` (`.pt` is the point cell). Keep that distinction; it is deliberate.
 - Overlay routing: `/<slug>` shows scorebug + lower third when visible; `?lt=0` is scorebug only; `/<slug>/lowerthird` is lower third only. Do not run both modes for the same court or the LT appears twice.
-- Lower third polls with `?view=lowerthird` and must not set `lastOverlaySeen` (that flag is the scorebug's vMix marker). It has no logo; the brand logo plate belongs to the scorebug only.
-- Scorebug and lower-third widths are measured, not `1fr`: wait for `document.fonts.ready`/`fonts.load` before measuring or the fallback font will pick the width.
+- Lower third polls with `?view=lowerthird` and must not set `lastOverlaySeen` (that flag is the scorebug's vMix marker). It has no brand logo; the padel emblem is generic. The brand logo plate belongs to the scorebug only.
+- The scorebug width is measured, not `1fr`: wait for `document.fonts.load` before measuring or the fallback font will pick the width. The lower third is a fixed 1500px frame; its names auto-shrink inside the wings.
 - Keep the scorebug name column measured to the longest name; a flexible `1fr` name column reintroduces the empty gap the redesign removed.
+- The lower-third metal frame + emblem are `assets/lowerthird.svg`, served at `/assets/lowerthird.svg` with an immutable cache; the HTML references it with a content hash (`?v=`). Update the hash whenever the SVG changes.
+- The metal/gradient/bevel material is a deliberate lower-third-only exception; console and scorebug stay flat. Do not carry it onto other surfaces.
 - Debug/QA query flags on the overlay: `?bg=1` (teal test ground), `?sets=1` (show set-won dots), `?shadow=0` (disable cast shadow). These are not product defaults.
 
 ## Design
 
-Read `DESIGN.md` before changing any surface. The visual world is pinned by the product brief: matte console (`#0E0C0A`/`#EFE9DA`, neutral status, 2px radius), a 96px light scorebug whose width follows the longest name (`#FFFFFF` bar, `#0B0B0B` cells, `#E8E8E8` hairlines), and a text-led 96px lower third with no logo, pink `#FF2E93` for serve only, Barlow + Spline Sans Mono. No gradients, glass, or decorative color. `PRODUCT.md` owns product truth; `DESIGN.md` owns the system.
+Read `DESIGN.md` before changing any surface. The visual world is pinned by the product brief: matte console (`#0E0C0A`/`#EFE9DA`, neutral status, 2px radius), a 96px light scorebug whose width follows the longest name (`#FFFFFF` bar, `#0B0B0B` cells, `#E8E8E8` hairlines), and a metal 1500×300 lower third (Tim A/B + generic padel emblem, no brand logo), pink `#FF2E93` for serve only, Barlow + Spline Sans Mono. The metal/gloss/gradient is the lower-third-only exception; the console and scorebug stay flat and matte. `PRODUCT.md` owns product truth; `DESIGN.md` owns the system.

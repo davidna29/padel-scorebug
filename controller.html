@@ -425,29 +425,28 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     <div class="sheet-head">
       <div>
         <h2 id="ltTitleHead">Lower third</h2>
-        <p>Tampil di bawah layar. Isi judul dulu sebelum ditampilkan.</p>
+        <p>Tampil di bawah layar. Kosongkan nama untuk memakai nama tim.</p>
       </div>
       <button class="x" type="button" data-close aria-label="Tutup">×</button>
     </div>
 
     <div class="chips-label">Preset</div>
     <div class="chips" id="ltPresets">
-      <button class="chip" type="button" data-lt-preset="a">Tim A</button>
-      <button class="chip" type="button" data-lt-preset="b">Tim B</button>
       <button class="chip" type="button" data-lt-preset="match">Match</button>
+      <button class="chip" type="button" data-lt-preset="clear">Kosongkan</button>
     </div>
 
     <div class="field">
-      <label for="ltKickerInput">Kicker</label>
+      <label for="ltKickerInput">Label atas</label>
       <input class="input mono" id="ltKickerInput" maxlength="28" autocomplete="off" placeholder="PEREMPAT FINAL">
     </div>
     <div class="field">
-      <label for="ltTitleInput">Judul</label>
-      <input class="input" id="ltTitleInput" maxlength="60" autocomplete="off" placeholder="Nama pemain / tim">
+      <label for="ltTitleInput">Tim A (kiri)</label>
+      <input class="input" id="ltTitleInput" maxlength="60" autocomplete="off" placeholder="Otomatis: nama Tim A">
     </div>
     <div class="field">
-      <label for="ltSubInput">Subjudul</label>
-      <input class="input" id="ltSubInput" maxlength="80" autocomplete="off" placeholder="Klub / negara / keterangan">
+      <label for="ltSubInput">Tim B (kanan)</label>
+      <input class="input" id="ltSubInput" maxlength="60" autocomplete="off" placeholder="Otomatis: nama Tim B">
     </div>
 
     <div class="lt-status" id="ltDlgStatus">Status: <b>Tersembunyi</b></div>
@@ -492,7 +491,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 (function () {
   'use strict';
 
-  var APP_VER = '1.2.0';
+  var APP_VER = '1.3.0';
   var POINTS = ['0', '15', '30', '40', 'AD'];
   var matchSlug = (function () {
     var m = location.pathname.match(/^\/([^/]+)\/control\/?$/);
@@ -784,9 +783,13 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   }
   function openLt() {
     var lt = (MATCH && MATCH.lowerThird) || {};
+    var a = (MATCH && MATCH.teams[0] && MATCH.teams[0].name) || 'Tim A';
+    var bb = (MATCH && MATCH.teams[1] && MATCH.teams[1].name) || 'Tim B';
     $('#ltKickerInput').value = lt.kicker || '';
     $('#ltTitleInput').value = lt.title || '';
     $('#ltSubInput').value = lt.subtitle || '';
+    $('#ltTitleInput').placeholder = 'Otomatis: ' + a;
+    $('#ltSubInput').placeholder = 'Otomatis: ' + bb;
     var link = $('#ltSourceLink');
     link.href = '/' + encodeURIComponent(matchSlug) + '/lowerthird';
     updateLtDialogStatus();
@@ -799,19 +802,14 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     var b = event.target.closest('[data-lt-preset]');
     if (!b || !MATCH) return;
     var kind = b.getAttribute('data-lt-preset');
-    var a = MATCH.teams[0].name || 'Tim A';
-    var bb = MATCH.teams[1].name || 'Tim B';
-    if (kind === 'a') {
-      $('#ltKickerInput').value = 'TIM A';
+    var a = (MATCH.teams[0] && MATCH.teams[0].name) || '';
+    var bb = (MATCH.teams[1] && MATCH.teams[1].name) || '';
+    if (kind === 'match') {
       $('#ltTitleInput').value = a;
-      $('#ltSubInput').value = '';
-    } else if (kind === 'b') {
-      $('#ltKickerInput').value = 'TIM B';
-      $('#ltTitleInput').value = bb;
-      $('#ltSubInput').value = '';
+      $('#ltSubInput').value = bb;
     } else {
-      $('#ltKickerInput').value = 'MATCH';
-      $('#ltTitleInput').value = a + ' vs ' + bb;
+      $('#ltKickerInput').value = '';
+      $('#ltTitleInput').value = '';
       $('#ltSubInput').value = '';
     }
     $('#ltTitleInput').focus();
@@ -819,7 +817,11 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
   function sendLt(visible, label) {
     var v = ltValues();
-    if (!v.title) { toast('Isi judul lower third dulu', true); return; }
+    var hasTeam = Boolean(MATCH && MATCH.teams && MATCH.teams.some(function (t) { return t && t.name; }));
+    if (!v.title && !v.subtitle && !hasTeam) {
+      toast('Isi nama tim atau teks lower third dulu', true);
+      return;
+    }
     action({
       action: 'lowerThird',
       visible: visible,

@@ -15,10 +15,12 @@ const crypto = require('crypto');
 const { spawn } = require('child_process');
 const score = require('./score');
 
-const APP_VER = '1.2.0';
+const APP_VER = '1.3.0';
 const PORT = parseInt(process.env.PORT || '3000', 10);
 const ROOT = __dirname;
 const DATA_DIR = path.join(ROOT, 'data');
+const ASSETS_DIR = path.join(ROOT, 'assets');
+const ASSET_WHITELIST = new Set(['lowerthird.svg']);
 const STATE_FILE = path.join(DATA_DIR, 'matches.json');
 const MAX_MATCHES = 8;
 const BODY_LIMIT = 64 * 1024;
@@ -126,7 +128,8 @@ function normalizeState(raw) {
       title: score.sanitizeText(lt.title, 60),
       subtitle: score.sanitizeText(lt.subtitle, 80)
     };
-    if (!m.lowerThird.title) m.lowerThird.visible = false;
+    const ltHasContent = m.lowerThird.title || m.lowerThird.subtitle || m.teams.some((t) => t && t.name);
+    if (!ltHasContent) m.lowerThird.visible = false;
     m.phase = ['playing', 'setBreak', 'matchOver'].includes(m.phase) ? m.phase : 'playing';
     m.lastOverlaySeen = Number.isFinite(m.lastOverlaySeen) ? m.lastOverlaySeen : 0;
     m.rev = Number.isFinite(m.rev) ? m.rev : 1;
@@ -783,6 +786,33 @@ function serveFont(req, res, pathname) {
   });
 }
 
+function serveAsset(req, res, pathname) {
+  const rel = pathname.replace(/^\/assets\//, '');
+  if (!ASSET_WHITELIST.has(rel)) {
+    sendError(res, 404, 'unknown_match', 'Aset tidak ditemukan.');
+    return;
+  }
+  const file = path.join(ASSETS_DIR, rel);
+  const normalized = path.normalize(file);
+  if (!normalized.startsWith(ASSETS_DIR + path.sep)) {
+    sendError(res, 403, 'internal', 'Akses ditolak.');
+    return;
+  }
+  fs.readFile(normalized, (err, buf) => {
+    if (err) {
+      sendError(res, 404, 'unknown_match', 'Aset tidak ditemukan.');
+      return;
+    }
+    const ext = path.extname(normalized).toLowerCase();
+    res.writeHead(200, Object.assign({}, CORS, {
+      'Content-Type': MIME[ext] || 'application/octet-stream',
+      'Cache-Control': 'public, max-age=31536000, immutable',
+      'Content-Length': buf.length
+    }));
+    res.end(buf);
+  });
+}
+
 function notFoundPage(res, message) {
   const safe = String(message || 'Halaman tidak ditemukan.');
   const html = `<!doctype html>
@@ -854,6 +884,7 @@ function route(req, res, url) {
 
   if (pathname === '/') return sendHtml(res, 'master.html');
   if (pathname.startsWith('/fonts/')) return serveFont(req, res, pathname);
+  if (pathname.startsWith('/assets/')) return serveAsset(req, res, pathname);
   if (pathname === '/brand/logo' && req.method === 'GET') return handleLogo(req, res, url);
 
   if ((m = pathname.match(/^\/([^/]+)\/control$/))) {

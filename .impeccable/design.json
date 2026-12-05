@@ -168,6 +168,111 @@
           "#3FA098",
           "#63C4BB"
         ]
+      },
+      "metal-hi": {
+        "role": "neutral",
+        "displayName": "Metal Highlight",
+        "canonical": "#F8F9FB",
+        "tonalRamp": [
+          "#5B6068",
+          "#7C828A",
+          "#9DA3AB",
+          "#B9BFC7",
+          "#D2D7DD",
+          "#E4E8EC",
+          "#F1F3F6",
+          "#F8F9FB"
+        ]
+      },
+      "metal": {
+        "role": "neutral",
+        "displayName": "Silver Bevel",
+        "canonical": "#C9CED4",
+        "tonalRamp": [
+          "#4B5057",
+          "#656B73",
+          "#818891",
+          "#9EA5AD",
+          "#B6BCC4",
+          "#C9CED4",
+          "#DDE1E5",
+          "#EFF1F3"
+        ]
+      },
+      "metal-mid": {
+        "role": "neutral",
+        "displayName": "Metal Mid",
+        "canonical": "#8A9097",
+        "tonalRamp": [
+          "#2E3237",
+          "#42474D",
+          "#585E65",
+          "#6F767E",
+          "#818890",
+          "#8A9097",
+          "#A8AEB5",
+          "#C9CED4"
+        ]
+      },
+      "metal-shadow": {
+        "role": "neutral",
+        "displayName": "Metal Shadow",
+        "canonical": "#5D646C",
+        "tonalRamp": [
+          "#171A1D",
+          "#262A2E",
+          "#363B41",
+          "#474D54",
+          "#575E66",
+          "#5D646C",
+          "#7A828A",
+          "#9CA3AB"
+        ]
+      },
+      "shell": {
+        "role": "neutral",
+        "displayName": "Metal Shell",
+        "canonical": "#0B0C0D",
+        "tonalRamp": [
+          "#000000",
+          "#0B0C0D",
+          "#17191B",
+          "#24272A",
+          "#34383C",
+          "#484D52",
+          "#62686F",
+          "#858C94"
+        ]
+      },
+      "ball-yellow": {
+        "role": "tertiary",
+        "displayName": "Padel Ball Yellow",
+        "canonical": "#D8E64A",
+        "tonalRamp": [
+          "#39400D",
+          "#586315",
+          "#78871C",
+          "#99AC25",
+          "#B8CD2F",
+          "#D8E64A",
+          "#E6EF88",
+          "#F4F8C4"
+        ]
+      },
+      "ball-deep": {
+        "role": "tertiary",
+        "displayName": "Padel Ball Deep",
+        "canonical": "#A9BF2A",
+        "tonalRamp": [
+          "#303A08",
+          "#4E5D0E",
+          "#6D8014",
+          "#8CA31C",
+          "#A9BF2A",
+          "#C4D64C",
+          "#DCE87C",
+          "#F0F5BC"
+        ]
       }
     },
     "typographyMeta": {
@@ -189,15 +294,15 @@
       },
       "lowerThirdKicker": {
         "displayName": "Lower Third Kicker",
-        "purpose": "Small mono kicker above the lower-third title."
+        "purpose": "Optional round/venue line above the metal bar."
       },
       "lowerThirdTitle": {
-        "displayName": "Lower Third Title",
-        "purpose": "Primary lower-third name or headline."
+        "displayName": "Lower Third Name",
+        "purpose": "Team names in the metal wings; auto-shrinks."
       },
       "lowerThirdSubtitle": {
-        "displayName": "Lower Third Subtitle",
-        "purpose": "Secondary lower-third club, country, or context line."
+        "displayName": "Lower Third Right Name",
+        "purpose": "Right-wing team name or override; auto-shrinks."
       },
       "scorebugName": {
         "displayName": "Scorebug Name",
@@ -206,6 +311,10 @@
       "scorebugNumber": {
         "displayName": "Scorebug Number",
         "purpose": "Game and point numerals in the on-air black cells."
+      },
+      "lowerThirdLabel": {
+        "displayName": "Lower Third Label",
+        "purpose": "Static TIM A/TIM B labels inside the metal wings."
       }
     },
     "shadows": [
@@ -330,20 +439,20 @@
       "name": "Lower Third",
       "kind": "custom",
       "refersTo": "lower-third",
-      "description": "The bottom-left text-led broadcast bar: 3px ink rule, mono kicker, Barlow title, Barlow subtitle, no logo.",
-      "html": "<div class='ds-lt on'><div class='ds-lt-rule'></div><div class='ds-lt-body'><div class='ds-lt-kicker'>PEREMPAT FINAL</div><div class='ds-lt-title'>BURHAN / KURNIA</div><div class='ds-lt-sub'>LAPANGAN 1 · ERA ENTERTAINMENT</div></div></div>",
-      "css": ".ds-lt { box-sizing: border-box; display: flex; align-items: center; gap: 18px; width: 320px; height: 96px; padding: 0 24px; background: #FFFFFF; color: #0B0B0B; border-radius: 2px; overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,.20); font-family: 'Barlow', -apple-system, sans-serif; opacity: 0; visibility: hidden; transform: translateY(10px); transition: opacity 160ms ease, transform 160ms ease, visibility 0s linear 160ms; } .ds-lt.on { opacity: 1; visibility: visible; transform: translateY(0); transition: opacity 220ms cubic-bezier(.22,1,.36,1), transform 220ms cubic-bezier(.22,1,.36,1); } .ds-lt-rule { width: 3px; height: 44px; flex: none; background: #0B0B0B; } .ds-lt-body { display: flex; flex-direction: column; justify-content: center; flex: 1 1 auto; gap: 3px; min-width: 0; } .ds-lt-kicker { font-family: 'Spline Sans Mono', ui-monospace, monospace; font-size: 10px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #0B0B0B; white-space: nowrap; overflow: hidden; } .ds-lt-title { font-size: 28px; font-weight: 800; line-height: 1.02; letter-spacing: -.025em; white-space: nowrap; overflow: hidden; } .ds-lt-sub { font-size: 14px; font-weight: 500; line-height: 1.1; color: rgba(11,11,11,.68); white-space: nowrap; overflow: hidden; }"
+      "description": "The metal matchup lower third: 1500×300 frame, Tim A left, Tim B right, padel emblem, optional kicker, no brand logo.",
+      "html": "<div class='ds-lt'><img class='ds-lt-frame' src='/assets/lowerthird.svg' alt=''><div class='ds-lt-kicker'>PEREMPAT FINAL</div><div class='ds-lt-wing left'><span class='ds-lt-label'>Tim A</span><span class='ds-lt-name'>BURHAN / KURNIA</span></div><div class='ds-lt-wing right'><span class='ds-lt-label'>Tim B</span><span class='ds-lt-name'>JAMIL / SAIFUL</span></div></div>",
+      "css": ".ds-lt { position: relative; width: 1500px; height: 300px; font-family: 'Barlow', -apple-system, sans-serif; color: #0B0B0C; } .ds-lt-frame { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; filter: drop-shadow(0 16px 28px rgba(0,0,0,.5)); } .ds-lt-kicker { position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%); font-family: 'Spline Sans Mono', ui-monospace, monospace; font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #FFFFFF; white-space: nowrap; text-shadow: 0 1px 4px rgba(0,0,0,.65), 0 0 12px rgba(0,0,0,.35); } .ds-lt-wing { position: absolute; top: 36%; height: 30%; display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; } .ds-lt-wing.left { left: 11%; width: 31%; align-items: flex-start; text-align: left; } .ds-lt-wing.right { right: 11%; width: 31%; align-items: flex-end; text-align: right; } .ds-lt-label { font-family: 'Spline Sans Mono', ui-monospace, monospace; font-size: 10px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: rgba(11,11,11,.62); } .ds-lt-name { max-width: 100%; white-space: nowrap; overflow: hidden; font-size: 36px; font-weight: 800; line-height: 1; letter-spacing: -.02em; }"
     }
   ],
   "narrative": {
     "northStar": "The Broadcast Gallery",
-    "overview": "The system is a gallery of live courts under the eye of one control room, and the artifact on air is the scorebug itself. The console is built like broadcast hardware: matte sleeve, hairline seams, tabular mono readouts, and a two-pixel radius that never tries to be soft. Nothing glows, nothing floats, nothing is glass. The scorebug and the lower third are the light objects in the world, deliberately paper-white against the video because that is their job. The score language is literally shared across surfaces: a lane's game and point readout is the white scorebug cell in miniature; the console's giant point block is the same cell enlarged.",
+    "overview": "The system is a gallery of live courts under the eye of one control room, and the artifact on air is the scorebug itself. The console is built like broadcast hardware: matte sleeve, hairline seams, tabular mono readouts, and a two-pixel radius that never tries to be soft. Nothing glows, nothing floats, nothing is glass. The scorebug is deliberately paper-white against the video because that is its job. The lower third is the one metal insert in the world, a glossy matchup frame that exists only for show openings and never appears on the console. The score language is literally shared across surfaces: a lane's game and point readout is the white scorebug cell in miniature; the console's giant point block is the same cell enlarged.",
     "keyCharacteristics": [
       "Matte dark control surfaces with hairline seams and a two-pixel radius.",
       "Paper-on-ink score cells that repeat from the master lane to the operator console to the on-air bug.",
       "Barlow for names and voice; Spline Sans Mono for every number, label, and status.",
       "Pink used once, only for the serve indicator; red only for errors and destructive actions.",
-      "The scorebug and lower third are the high-key objects: white bars, black text/cells, one soft cast shadow."
+      "The scorebug is the light object; the lower third is the system's only metal insert, with a generic padel emblem and two team-name wings."
     ],
     "rules": [
       {
@@ -373,8 +482,13 @@
       },
       {
         "name": "The Content-Width Rule",
-        "body": "A broadcast bar is only as wide as its longest name or line plus fixed chrome. Never use a flexible column that invents a gap; the score columns stay aligned across rows while the bar itself follows the content.",
+        "body": "The scorebug bar is only as wide as its longest name plus fixed chrome. Never use a flexible column that invents a gap; the score columns stay aligned across rows while the bar itself follows the content. The lower third is the deliberate exception: a fixed 1500px broadcast frame with autoshrinking names inside its wings.",
         "section": "layout"
+      },
+      {
+        "name": "The Metal Lower Third Rule",
+        "body": "Metal, gradients, bevels, and the padel emblem exist only inside the lower third. The console and scorebug remain flat, matte, and paper-on-ink; never carry the metal material onto them.",
+        "section": "elevation"
       }
     ],
     "dos": [
@@ -385,9 +499,10 @@
       "Do use a two-pixel radius and one hairline border everywhere.",
       "Do keep the console flat and let tone carry depth.",
       "Do keep the scorebug at 48,48, 96px tall, 320–980px wide, with names that shrink rather than truncate and a width measured to the longest name.",
-      "Do keep the lower third at the bottom-left (48px left, 96px bottom, 96px tall), text-led and without a logo, with the same paper language as the scorebug.",
+      "Do keep the lower third as the one metal insert: 1500×300px centered, Tim A left / Tim B right, a generic padel emblem, no brand logo.",
       "Do keep lower-third visibility and content out of score undo; they are presentation state.",
-      "Do let the scorebug width follow the longest name; scores stay aligned."
+      "Do let the scorebug width follow the longest name; scores stay aligned.",
+      "Do keep the lower third centered at the bottom with its metal frame and padel emblem."
     ],
     "donts": [
       "Don't add gradients, glass, blur, or glow to console surfaces.",
@@ -398,8 +513,9 @@
       "Don't replace the authored racket or undo SVGs with emoji or a glyph font.",
       "Don't round beyond two pixels or turn status dots into pills.",
       "Don't truncate on-air names or lower-third text with an ellipsis.",
-      "Don't show a lower third without a title, or let it wipe/bounce; use the short rise+fade.",
-      "Don't put a logo in the lower third; it is text-led."
+      "Don't show a lower third with no team names and no overrides; the bar needs content.",
+      "Don't put the brand logo in the lower third, or carry its metal material onto the console/scorebug.",
+      "Don't carry the lower third's metal or gradients onto the console/scorebug."
     ]
   }
 }

@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 300" role="img" aria-label="Padel lower third frame">
+  <defs>
+    <linearGradient id="shell" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#34373B"/>
+      <stop offset=".16" stop-color="#111214"/>
+      <stop offset=".5" stop-color="#1B1D20"/>
+      <stop offset=".82" stop-color="#08090A"/>
+      <stop offset="1" stop-color="#24262A"/>
+    </linearGradient>
+    <linearGradient id="bevel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset=".2" stop-color="#CFD4DA"/>
+      <stop offset=".5" stop-color="#7D848C"/>
+      <stop offset=".8" stop-color="#E4E7EA"/>
+      <stop offset="1" stop-color="#9AA1A9"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset=".38" stop-color="#F7F8FA"/>
+      <stop offset=".55" stop-color="#ECEFF2"/>
+      <stop offset=".72" stop-color="#FAFBFC"/>
+      <stop offset="1" stop-color="#FFFFFF"/>
+    </linearGradient>
+    <linearGradient id="shield" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset=".32" stop-color="#DDE1E5"/>
+      <stop offset=".58" stop-color="#8F969E"/>
+      <stop offset=".82" stop-color="#ECEFF2"/>
+      <stop offset="1" stop-color="#A6ADB5"/>
+    </linearGradient>
+    <radialGradient id="ball" cx=".34" cy=".28" r=".82">
+      <stop offset="0" stop-color="#F4F98A"/>
+      <stop offset=".4" stop-color="#DCE94F"/>
+      <stop offset=".78" stop-color="#AAC02C"/>
+      <stop offset="1" stop-color="#7C921D"/>
+    </radialGradient>
+    <linearGradient id="racket" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset=".5" stop-color="#DFE3E7"/>
+      <stop offset="1" stop-color="#9CA3AB"/>
+    </linearGradient>
+    <pattern id="carbon" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="9" height="9" fill="none"/>
+      <path d="M0 0V9" stroke="#FFFFFF" stroke-opacity=".055" stroke-width="1.5"/>
+      <path d="M4.5 0V9" stroke="#FFFFFF" stroke-opacity=".025" stroke-width="1"/>
+    </pattern>
+    <clipPath id="racketHead">
+      <path d="M750 64C792 64 816 95 816 134C816 168 797 192 763 200C751 203 738 201 727 195C705 184 690 159 690 128C690 92 713 64 750 64Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Outer black shell -->
+  <path d="M92 74H1408L1460 150L1408 226H92L40 150Z" fill="url(#shell)" stroke="#000000" stroke-width="8" stroke-linejoin="round"/>
+  <!-- Silver bevel -->
+  <path d="M102 84H1398L1444 150L1398 216H102L56 150Z" fill="none" stroke="url(#bevel)" stroke-width="10" stroke-linejoin="round"/>
+  <!-- Inner black field + carbon texture -->
+  <path d="M113 95H1387L1427 150L1387 205H113L73 150Z" fill="#090A0B"/>
+  <path d="M113 95H1387L1427 150L1387 205H113L73 150Z" fill="url(#carbon)"/>
+  <!-- Top rim light -->
+  <path d="M104 82H1396L1438 148" fill="none" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="2"/>
+  <!-- Bottom shade -->
+  <path d="M104 218H1396L1438 152" fill="none" stroke="#000000" stroke-opacity=".65" stroke-width="3"/>
+
+  <!-- White text panels -->
+  <path d="M176 104H618L652 150L618 196H176C158 196 150 186 150 172V128C150 114 158 104 176 104Z" fill="none" stroke="#08090A" stroke-width="10"/>
+  <path d="M1324 104H882L848 150L882 196H1324C1342 196 1350 186 1350 172V128C1350 114 1342 104 1324 104Z" fill="none" stroke="#08090A" stroke-width="10"/>
+  <path d="M176 104H618L652 150L618 196H176C158 196 150 186 150 172V128C150 114 158 104 176 104Z" fill="url(#panel)" stroke="#A7AEB6" stroke-width="2"/>
+  <path d="M1324 104H882L848 150L882 196H1324C1342 196 1350 186 1350 172V128C1350 114 1342 104 1324 104Z" fill="url(#panel)" stroke="#A7AEB6" stroke-width="2"/>
+  <!-- Panel sheen -->
+  <path d="M178 108H614L640 146H178C164 146 158 138 158 128C158 116 166 108 178 108Z" fill="#FFFFFF" opacity=".5"/>
+  <path d="M1322 108H886L860 146H1322C1336 146 1342 138 1342 128C1342 116 1334 108 1322 108Z" fill="#FFFFFF" opacity=".35"/>
+  <!-- Panel bottom shade -->
+  <path d="M178 192H616L638 158H178C164 158 158 166 158 176C158 186 166 192 178 192Z" fill="#B9BEC5" opacity=".28"/>
+  <path d="M1322 192H884L862 158H1322C1336 158 1342 166 1342 176C1342 186 1334 192 1322 192Z" fill="#B9BEC5" opacity=".2"/>
+
+  <!-- End slashes -->
+  <g fill="none" stroke="url(#bevel)" stroke-width="8" stroke-linecap="round" opacity=".95">
+    <path d="M96 112L132 190"/>
+    <path d="M124 106L158 184"/>
+    <path d="M1404 112L1368 190"/>
+    <path d="M1376 106L1342 184"/>
+  </g>
+
+  <!-- Central shield -->
+  <path d="M750 18L858 56V222L750 286L642 222V56Z" fill="url(#shield)" stroke="#F7F8FA" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M750 38L838 69V211L750 264L662 211V69Z" fill="#0B0C0D" stroke="#A7AEB6" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M750 38L838 69V86L750 55L662 86V69Z" fill="#FFFFFF" opacity=".14"/>
+
+  <!-- Padel racket -->
+  <g transform="rotate(30 750 150)">
+    <path d="M750 64C792 64 816 95 816 134C816 168 797 192 763 200C751 203 738 201 727 195C705 184 690 159 690 128C690 92 713 64 750 64Z" fill="url(#racket)" stroke="#C9CED4" stroke-width="2"/>
+    <g clip-path="url(#racketHead)" fill="#596069" opacity=".72">
+      <circle cx="712" cy="92" r="3.1"/><circle cx="728" cy="92" r="3.1"/><circle cx="744" cy="92" r="3.1"/><circle cx="760" cy="92" r="3.1"/><circle cx="776" cy="92" r="3.1"/><circle cx="792" cy="92" r="3.1"/>
+      <circle cx="712" cy="110" r="3.1"/><circle cx="728" cy="110" r="3.1"/><circle cx="744" cy="110" r="3.1"/><circle cx="760" cy="110" r="3.1"/><circle cx="776" cy="110" r="3.1"/><circle cx="792" cy="110" r="3.1"/>
+      <circle cx="712" cy="128" r="3.1"/><circle cx="728" cy="128" r="3.1"/><circle cx="744" cy="128" r="3.1"/><circle cx="760" cy="128" r="3.1"/><circle cx="776" cy="128" r="3.1"/><circle cx="792" cy="128" r="3.1"/>
+      <circle cx="712" cy="146" r="3.1"/><circle cx="728" cy="146" r="3.1"/><circle cx="744" cy="146" r="3.1"/><circle cx="760" cy="146" r="3.1"/><circle cx="776" cy="146" r="3.1"/><circle cx="792" cy="146" r="3.1"/>
+      <circle cx="720" cy="164" r="3.1"/><circle cx="736" cy="164" r="3.1"/><circle cx="752" cy="164" r="3.1"/><circle cx="768" cy="164" r="3.1"/><circle cx="784" cy="164" r="3.1"/>
+      <circle cx="728" cy="182" r="3.1"/><circle cx="744" cy="182" r="3.1"/><circle cx="760" cy="182" r="3.1"/><circle cx="776" cy="182" r="3.1"/>
+    </g>
+    <path d="M750 64C792 64 816 95 816 134" fill="none" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="2"/>
+    <rect x="741" y="188" width="18" height="66" rx="9" fill="#F4F6F8" stroke="#C9CED4" stroke-width="2"/>
+    <rect x="741" y="204" width="18" height="8" fill="#0B0C0D"/>
+    <rect x="741" y="222" width="18" height="8" fill="#0B0C0D"/>
+    <rect x="741" y="240" width="18" height="8" fill="#0B0C0D"/>
+  </g>
+
+  <!-- Ball -->
+  <circle cx="793" cy="211" r="23" fill="url(#ball)" stroke="#C2D53C" stroke-width="1.5"/>
+  <path d="M773 202C783 210 783 220 772 228" fill="none" stroke="#F7FBE0" stroke-width="2" opacity=".85"/>
+  <path d="M812 200C801 208 803 219 814 226" fill="none" stroke="#F7FBE0" stroke-width="2" opacity=".55"/>
+  <circle cx="786" cy="202" r="5" fill="#FFFFFF" opacity=".35"/>
+</svg>

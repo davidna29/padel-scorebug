@@ -256,8 +256,11 @@ function applyAction(match, body) {
       if (body.title !== undefined) lt.title = sanitizeText(body.title, 60);
       if (body.subtitle !== undefined) lt.subtitle = sanitizeText(body.subtitle, 80);
       const on = body.visible === undefined ? !lt.visible : Boolean(body.visible);
-      if (on && !lt.title) {
-        return bad('bad_action', 'Isi judul lower third dulu.');
+      if (on) {
+        const hasTeam = match.teams.some((t) => t && t.name);
+        if (!lt.title && !lt.subtitle && !hasTeam) {
+          return bad('bad_action', 'Isi nama tim atau teks lower third dulu.');
+        }
       }
       lt.visible = on;
       return ok();

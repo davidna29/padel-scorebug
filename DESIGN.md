@@ -16,6 +16,13 @@ colors:
   bug-black: "#0B0B0B"
   bug-line: "#E8E8E8"
   qa-test-ground: "#24524C" # ?bg=1 review backdrop only; never shipped
+  metal-hi: "#F8F9FB"
+  metal: "#C9CED4"
+  metal-mid: "#8A9097"
+  metal-shadow: "#5D646C"
+  shell: "#0B0C0D"
+  ball-yellow: "#D8E64A"
+  ball-deep: "#A9BF2A"
 typography:
   display:
     fontFamily: "Barlow, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"
@@ -57,6 +64,13 @@ typography:
     fontFeature: "tnum"
   lowerThirdKicker:
     fontFamily: "Spline Sans Mono, ui-monospace, 'SF Mono', Menlo, Consolas, monospace"
+    fontSize: "12px"
+    fontWeight: 600
+    lineHeight: 1
+    letterSpacing: "0.16em"
+    fontFeature: "tnum"
+  lowerThirdLabel:
+    fontFamily: "Spline Sans Mono, ui-monospace, 'SF Mono', Menlo, Consolas, monospace"
     fontSize: "10px"
     fontWeight: 600
     lineHeight: 1
@@ -64,16 +78,16 @@ typography:
     fontFeature: "tnum"
   lowerThirdTitle:
     fontFamily: "Barlow, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"
-    fontSize: "28px"
+    fontSize: "36px"
     fontWeight: 800
-    lineHeight: 1.02
-    letterSpacing: "-0.025em"
+    lineHeight: 1
+    letterSpacing: "-0.02em"
   lowerThirdSubtitle:
     fontFamily: "Barlow, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif"
-    fontSize: "14px"
-    fontWeight: 500
-    lineHeight: 1.1
-    letterSpacing: "-0.005em"
+    fontSize: "36px"
+    fontWeight: 800
+    lineHeight: 1
+    letterSpacing: "-0.02em"
 rounded:
   none: "0"
   sm: "2px"
@@ -132,11 +146,12 @@ components:
     height: "48px"
     typography: "{typography.scorebugNumber}"
   lower-third:
-    backgroundColor: "{colors.bug-white}"
-    textColor: "{colors.bug-black}"
+    backgroundColor: "{colors.shell}"
+    textColor: "{colors.bug-white}"
     rounded: "{rounded.sm}"
-    height: "96px"
-    width: "320px"
+    height: "300px"
+    width: "1500px"
+    typography: "{typography.lowerThirdTitle}"
 ---
 
 # Design System: Padel Scorebug System
@@ -145,22 +160,22 @@ components:
 
 **Creative North Star: "The Broadcast Gallery"**
 
-The system is a gallery of live courts under the eye of one control room, and the artifact on air is the scorebug itself. The console is built like broadcast hardware: matte sleeve, hairline seams, tabular mono readouts, and a two-pixel radius that never tries to be soft. Nothing glows, nothing floats, nothing is glass. The only light object in the world is the on-air scorebug, and it is deliberately paper-white against the video because that is its job.
+The system is a gallery of live courts under the eye of one control room, and the artifact on air is the scorebug itself. The console is built like broadcast hardware: matte sleeve, hairline seams, tabular mono readouts, and a two-pixel radius that never tries to be soft. Nothing glows, nothing floats, nothing is glass. The on-air scorebug is deliberately paper-white against the video because that is its job. The lower third is the one metal insert in the system: a glossy, centered matchup frame that exists only for show openings and never appears on the console.
 
 The score language is literally shared across surfaces. A lane's game and point readout is the white scorebug cell in miniature; the console's giant point block is the same cell enlarged. This makes the operator's screen and the broadcast frame agree without a legend. Density is high on the master, lower on the operator console where targets get large, and the overlay is reduced to two names and four numerals.
 
-Motion is small and functional: a short fade for the scorebug, a short rise+fade for the lower third, a pressed-state nudge, a toast that arrives and leaves. The world is pinned by the brief, not by taste: matte dark console, light scorebug, no gradients or glass, pink reserved for the serve indicator. When in doubt, the system chooses the quieter hardware gesture and lets the score carry the surface.
+Motion is small and functional: a short fade for the scorebug, a short rise+fade for the lower third, a pressed-state nudge, a toast that arrives and leaves. The world is pinned by the brief, not by taste: matte dark console, light scorebug, one metal lower-third insert, no gradients or glass on the console/scorebug, pink reserved for the serve indicator. When in doubt, the system chooses the quieter hardware gesture and lets the score carry the surface.
 
 **Key Characteristics:**
 - Matte dark control surfaces with hairline seams and a two-pixel radius.
 - Paper-on-ink score cells that repeat from the master lane to the operator console to the on-air bug.
 - Barlow for names and voice; Spline Sans Mono for every number, label, and status.
 - Pink used once, only for the serve indicator; red only for errors and destructive actions.
-- The scorebug and lower third are the high-key objects: white bars, black cells/numerals, one soft cast shadow.
+- The scorebug is the light object; the lower third is the system's only metal insert, with a generic padel emblem and two team-name wings.
 
 ## Colors
 
-A restrained neutral system with a single functional pink and a single destructive red. The palette is built from a warm near-black sleeve and a warm bone ink, with the broadcast bar in pure white and pure black.
+A restrained neutral system with a single functional pink and a single destructive red. The palette is built from a warm near-black sleeve and a warm bone ink, with the scorebug in pure white and pure black. The lower third adds one controlled metal insert (silver/black/white) and a yellow-green padel-ball accent that appears nowhere else.
 
 ### Primary
 - **Bone Ink (#EFE9DA)**: The text color, the fill of every score cell and primary button, and the LIVE badge. It is also the "paper" of the score language; the code keeps `--ink` and `--paper` as the same value.
@@ -180,6 +195,11 @@ A restrained neutral system with a single functional pink and a single destructi
 - **Bug Black (#0B0B0B)**: The bug's number cells and fallback logo plate.
 - **Bug Line (#E8E8E8)**: The hairline separators inside the scorebug.
 
+### Metal Insert (lower third only)
+- **Metal Hi (#F8F9FB)**, **Metal (#C9CED4)**, **Metal Mid (#8A9097)**, **Metal Shadow (#5D646C)**: The silver bevel, highlights, and shaded edges of the lower-third frame.
+- **Shell (#0B0C0D)**: The black outer shell and inner field of the lower third.
+- **Ball Yellow (#D8E64A)** / **Ball Deep (#A9BF2A)**: The padel ball in the emblem and nowhere else. Not a status color.
+
 ### Destructive
 - **Signal Red (#FF6B5E)**: Offline state, persist failure, destructive buttons, and error toasts. Never decorative.
 
@@ -197,11 +217,13 @@ A restrained neutral system with a single functional pink and a single destructi
 **Character:** Barlow has the slightly compressed, sign-painted confidence of sport without costume; Spline Sans Mono supplies a mechanical, scoreboard cadence for every number and micro-label. The pairing reads as a broadcast instrument, not a SaaS dashboard.
 
 ### Hierarchy
-- **Display** (800, 24px scorebug names / 28px lower-third title / clamp 22–30px controller names, line-height 1): Team names, the wordmark, and large headings. Names shrink to fit rather than truncate.
+- **Display** (800, 24px scorebug names / 36px lower-third names / clamp 22–30px controller names, line-height 1): Team names, the wordmark, and large headings. Names shrink to fit rather than truncate.
 - **Headline** (700, 15–17px, line-height 1.2): Section labels and dialog headings.
 - **Title** (600–700, 13–15px): Lane labels, list values, and card titles.
 - **Body** (400–500, 15px, line-height 1.45): Inputs, prose, hints, and dialog copy.
 - **Label** (600, 9–11px, tracking 0.10–0.18em, uppercase): Buttons, tools, badges, table headers, and status.
+- **Lower Third Label** (600, 10px, tracking 0.16em, uppercase): The static TIM A/TIM B labels inside the metal wings.
+- **Lower Third Kicker** (600, 12px, tracking 0.16em, uppercase): The optional round/venue line above the metal bar.
 - **Score** (700, 26px scorebug / clamp 58–96px controller point block, tabular): Every score, game, set, and tie-break number.
 
 ### Named Rules
@@ -209,7 +231,9 @@ A restrained neutral system with a single functional pink and a single destructi
 
 **The No-Ellipsis Rule.** The on-air scorebug never truncates a team name with an ellipsis; the name shrinks until it fits. Ellipsis is only permitted in the operator's master lane, where the full name is available on hover.
 
-**The Content-Width Rule.** A broadcast bar is only as wide as its longest name or line plus fixed chrome. Never use a flexible column that invents a gap; the score columns stay aligned across rows while the bar itself follows the content.
+**The Content-Width Rule.** The scorebug bar is only as wide as its longest name plus fixed chrome. Never use a flexible column that invents a gap; the score columns stay aligned across rows while the bar itself follows the content. The lower third is the deliberate exception: a fixed 1500px broadcast frame with autoshrinking names inside its wings.
+
+**The Metal Lower Third Rule.** Metal, gradients, bevels, and the padel emblem exist only inside the lower third. The console and the scorebug remain flat, matte, and paper-on-ink; never carry the metal material onto them.
 
 ## Layout
 
@@ -219,7 +243,7 @@ Controller is a 1180px column: a sticky court bar, a phase/overlay/LT meta row, 
 
 Overlay is a fixed broadcast object, not a responsive page: the bug sits at 48,48 on a 1920×1080 transparent field, 96px tall, 320–980px wide. The logo plate is 96×96; the name column is measured to the longest name; the game column is 60px and the point column 84px. The handle sits 8px under the bar.
 
-The lower third is a second fixed object at the bottom-left: 48px from the left, 96px from the bottom, 96px tall, 320–940px wide, text-led with no logo and a 3px ink rule. It shows the same paper bar as the scorebug and is independent of the scorebug's visibility. It is either the same page as the scorebug (`/<slug>`, default) or its own source (`/<slug>/lowerthird`); `?lt=0` suppresses it on the scorebug page.
+The lower third is a second fixed object centered at the bottom: 1500×300px, bottom 64px. It is a metal frame with a black shell, silver bevel, two white name wings (Tim A left, Tim B right), a padel emblem in the center, and an optional kicker above. It is independent of the scorebug's visibility. It is either the same page as the scorebug (`/<slug>`, default) or its own source (`/<slug>/lowerthird`); `?lt=0` suppresses it on the scorebug page.
 
 Breakpoints: 900px (master tools/lanes, controller stack), 760px (lane keypad wraps), 620px (controller title), 520px (master short status). Spacing runs 4/8/12/16/24/40, with more space above a section heading than below it.
 
@@ -227,19 +251,20 @@ Breakpoints: 900px (master tools/lanes, controller stack), 760px (lane keypad wr
 
 The console is flat by default. Lanes, cards, inputs, and controls use tonal layering (sleeve → panel) and hairline borders, not drop shadows. Depth is carried by the contrast between bone surfaces and the near-black ground, and by the black score cells on the light bug.
 
-Shadows are reserved for objects that leave the plane: dialogs, toasts, and the on-air scorebug. The scorebug's and lower third's soft cast shadow (`0 4px 14px rgba(0,0,0,.20)`) exists only to separate the white bars from bright video and can be turned off with `?shadow=0`.
+Shadows are reserved for objects that leave the plane: dialogs, toasts, the on-air scorebug, and the metal lower third. The scorebug uses `0 4px 14px rgba(0,0,0,.20)`; the heavier metal frame uses a soft `0 16px 28px rgba(0,0,0,.5)`. `?shadow=0` removes the on-air shadows.
 
 ### Shadow Vocabulary
-- **Bug Cast** (`0 4px 14px rgba(0, 0, 0, 0.20)`): The on-air scorebug and lower third over live video; optional.
+- **Bug Cast** (`0 4px 14px rgba(0, 0, 0, 0.20)`): The on-air scorebug over live video; optional.
+- **Metal Cast** (`0 16px 28px rgba(0, 0, 0, 0.5)`): The metal lower third; optional.
 - **Dialog Cast** (`0 30px 70px rgba(0, 0, 0, 0.62)`): Modal sheets above the console.
 - **Toast Cast** (`0 12px 30px rgba(0, 0, 0, 0.45)`): The confirmation toast.
 
 ### Named Rules
-**The Flat Console Rule.** No lane, card, input, or button carries a resting drop shadow. If a console element looks lifted, it is wrong; use tone or a hairline instead.
+**The Flat Console Rule.** No lane, card, input, or button carries a resting drop shadow. If a console element looks lifted, it is wrong; use tone or a hairline instead. This rule governs the console and scorebug, not the lower third's metal frame.
 
 ## Shapes
 
-The whole system uses a two-pixel radius on buttons, cells, cards, dialogs, badges, and the scorebug bar. The radius is a deburr, not a softness: it should read as machined, not friendly. Borders are one hairline; dots (serve, set-won, live) are perfect circles. There are no pills except circular status dots, no large corner rounding, and no clipped silhouettes.
+The console and scorebug use a two-pixel radius on buttons, cells, cards, dialogs, badges, and the bar. The radius is a deburr, not a softness: it should read as machined, not friendly. Borders are one hairline; dots (serve, set-won, live) are perfect circles. The lower-third metal frame is the deliberate exception: an angled outer shell, silver bevel, and glossy white wings, with its own silhouette and shadow. There are no pills except circular status dots and no large corner rounding on the console.
 
 ## Components
 
@@ -275,8 +300,8 @@ The on-air object: a white 96px bar at 48,48, a 96×96 logo plate (uploaded imag
 ### Signature: The Court Lane
 The master's instrument row: court number, LIVE/HIDDEN paper badge, vMix marker, set score, LT marker, phase, tools, then two team rows with paper game/point cells and inline point keys. It is not a card; it is a strip of hardware.
 
-### Signature: The Lower Third
-A white 96px text-led bar at the bottom-left, no logo, a 3px ink rule, a mono kicker, a Barlow 800 28px title, and a Barlow 500 14px subtitle. The bar width is measured to the longest line (320–940px). Title and subtitle shrink rather than truncate; empty lines disappear. It rises 10px and fades in (220ms) and out (160ms); it never wipes or bounces.
+### Signature: The Metal Lower Third
+The system's only glossy object: a 1500×300px centered frame with a black shell, silver bevel, white glossy wings, and a central padel racket + ball emblem (generic, never the brand logo). Tim A sits left, Tim B right, each with a mono label and a 36px Barlow name that auto-shrinks. An optional mono kicker sits above the bar. The bar is a fixed full-width frame; its content is the match's team names, with optional per-wing overrides. It rises 10px and fades in (220ms) and out (160ms); it never wipes or bounces.
 
 ## Do's and Don'ts
 
@@ -288,7 +313,7 @@ A white 96px text-led bar at the bottom-left, no logo, a 3px ink rule, a mono ki
 - **Do** use a two-pixel radius and one hairline border everywhere.
 - **Do** keep the console flat and let tone carry depth.
 - **Do** keep the scorebug at 48,48, 96px tall, 320–980px wide, with names that shrink rather than truncate and a width measured to the longest name.
-- **Do** keep the lower third at the bottom-left (48px left, 96px bottom, 96px tall), text-led and without a logo, with the same paper language as the scorebug.
+- **Do** keep the lower third as the one metal insert: 1500×300px centered, Tim A left / Tim B right, a generic padel emblem, no brand logo.
 - **Do** keep lower-third visibility and content out of score undo; they are presentation state.
 
 ### Don't:
@@ -297,6 +322,7 @@ A white 96px text-led bar at the bottom-left, no logo, a 3px ink rule, a mono ki
 - **Don't** put a resting drop shadow on a lane, card, input, or button.
 - **Don't** use a display or decorative face for micro labels; labels are mono uppercase.
 - **Don't** truncate on-air names or lower-third text with an ellipsis.
-- **Don't** show a lower third without a title, or let it wipe/bounce; use the short rise+fade.
+- **Don't** show a lower third with no team names and no overrides; the bar needs content.
+- **Don't** put the brand logo in the lower third, or carry its metal material onto the console/scorebug.
 - **Don't** replace the authored racket or undo SVGs with emoji or a glyph font.
 - **Don't** round beyond two pixels or turn status dots into pills.
