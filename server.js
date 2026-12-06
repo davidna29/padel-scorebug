@@ -15,7 +15,7 @@ const crypto = require('crypto');
 const { spawn } = require('child_process');
 const score = require('./score');
 
-const APP_VER = '1.3.1';
+const APP_VER = '1.5.0';
 const PORT = parseInt(process.env.PORT || '3000', 10);
 const ROOT = __dirname;
 const DATA_DIR = path.join(ROOT, 'data');
@@ -36,11 +36,11 @@ const RESERVED_SLUGS = new Set([
 
 const MUTATING_ACTIONS = new Set([
   'point', 'tbPoint', 'game', 'set', 'tb', 'serve', 'format', 'names',
-  'visible', 'lowerThird', 'reset', 'resetAll'
+  'visible', 'layout', 'lowerThird', 'reset', 'resetAll'
 ]);
 
 // Presentation-only actions update state but never consume a score undo slot.
-const NON_UNDO_ACTIONS = new Set(['visible', 'lowerThird']);
+const NON_UNDO_ACTIONS = new Set(['visible', 'layout', 'lowerThird']);
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -69,6 +69,7 @@ let saveTimer = null;
 let dirty = false;
 
 const undoStacks = new Map();
+const redoStacks = new Map();
 
 let STATE = {
   schema: 1,
@@ -121,6 +122,7 @@ function normalizeState(raw) {
     m.serving = m.serving === 1 ? 1 : 0;
     m.tiebreak = Boolean(m.tiebreak);
     m.visible = m.visible === undefined ? true : Boolean(m.visible);
+    m.layout = (m.layout === 'sets2' || m.layout === 'sets3') ? m.layout : 'standard';
     const lt = m.lowerThird && typeof m.lowerThird === 'object' ? m.lowerThird : {};
     m.lowerThird = {
       visible: lt.visible === undefined ? false : Boolean(lt.visible),
@@ -240,6 +242,7 @@ function publicMatch(slug, match) {
     format: match.format,
     phase: match.phase,
     visible: match.visible,
+    layout: match.layout || 'standard',
     lowerThird: match.lowerThird,
     lastOverlaySeen: match.lastOverlaySeen
   };
@@ -265,6 +268,9 @@ function matchSummary(slug, match) {
     advantage: match.format.advantage,
     phase: match.phase,
     visible: match.visible,
+    layout: match.layout || 'standard',
+    canUndo: (undoStacks.get(slug) || []).length > 0,
+    canRedo: (redoStacks.get(slug) || []).length > 0,
     ltVisible: Boolean(match.lowerThird && match.lowerThird.visible),
     live: match.lastOverlaySeen > 0 && now() - match.lastOverlaySeen < 3000
   };
@@ -415,10 +421,16 @@ function recordHistory(match) {
 
 function applyMatchAction(slug, match, body) {
   const action = body && body.action;
-  if (action === 'undo') {
-    const stack = undoStacks.get(slug) || [];
-    if (stack.length) {
-      const snap = stack.pop();
+  if (action === 'undo' || action === 'redo') {
+    const isUndo = action === 'undo';
+    const from = isUndo ? (undoStacks.get(slug) || []) : (redoStacks.get(slug) || []);
+    const to = isUndo ? (redoStacks.get(slug) || []) : (undoStacks.get(slug) || []);
+    if (from.length) {
+      const snap = from.pop();
+      to.push(score.snapshot(match));
+      while (to.length > MAX_UNDO) to.shift();
+      if (isUndo) redoStacks.set(slug, to);
+      else undoStacks.set(slug, to);
       score.restore(match, snap);
       match.rev += 1;
       STATE.rev += 1;
@@ -445,6 +457,8 @@ function applyMatchAction(slug, match, body) {
     return result;
   }
 
+  // A fresh score action starts a new branch, so any redo trail is stale.
+  if (undoable) redoStacks.delete(slug);
   if (action === 'names') recordHistory(match);
 
   match.rev += 1;
@@ -510,7 +524,9 @@ function handleMatchState(req, res, url, rawSlug) {
       rev: STATE.rev,
       serverNow: now(),
       appVer: APP_VER,
-      persistError
+      persistError,
+      canUndo: (undoStacks.get(slug) || []).length > 0,
+      canRedo: (redoStacks.get(slug) || []).length > 0
     });
     return;
   }
@@ -537,7 +553,9 @@ function handleMatchState(req, res, url, rawSlug) {
         rev: STATE.rev,
         serverNow: now(),
         appVer: APP_VER,
-        persistError
+        persistError,
+        canUndo: (undoStacks.get(slug) || []).length > 0,
+        canRedo: (redoStacks.get(slug) || []).length > 0
       });
     });
     return;
@@ -603,6 +621,7 @@ function handleDeleteMatch(req, res, rawSlug) {
   }
   delete STATE.matches[slug];
   undoStacks.delete(slug);
+  redoStacks.delete(slug);
   STATE.rev += 1;
   saveState();
   sendJson(res, 200, { ok: true });

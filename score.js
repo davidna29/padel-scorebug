@@ -56,6 +56,7 @@ function createMatch(nameA, nameB) {
     },
     phase: 'playing',
     visible: true,
+    layout: 'standard',
     lowerThird: createLowerThird(),
     lastOverlaySeen: 0
   };
@@ -267,6 +268,15 @@ function applyAction(match, body) {
 
     case 'visible': {
       match.visible = body.visible === undefined ? !match.visible : Boolean(body.visible);
+      return ok();
+    }
+
+    case 'layout': {
+      const value = String(body.value || '');
+      if (value !== 'standard' && value !== 'sets2' && value !== 'sets3') {
+        return bad('bad_action', 'Layout scorebug tidak valid.');
+      }
+      match.layout = value;
       return ok();
     }
 

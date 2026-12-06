@@ -37,8 +37,9 @@ A multi-tenant split between a **control plane** (master + per-match consoles) a
 ## Capabilities and Constraints
 
 - Master at `/`, per-match overlay at `/<slug>`, per-match console at `/<slug>/control`, lower-third source at `/<slug>/lowerthird`, JSON API under `/api`.
+- Scorebug layout per court: `standard` (current game + points), `sets2` (Set 1/2 columns + points), or `sets3` (Set 1/2/3 columns + points), chosen from the console and persisted with the match; `?layout=sets2` / `?layout=sets3` / `?layout=standard` override the URL for a single source. It is presentation-only and never part of score undo.
 - Lower third per court: a metal 1500×300 matchup frame (Team A left, Team B right, names centered and auto-fit to 48px) with auto team names, optional left/right overrides, a global brand logo on the center plate, and a black kicker tab; shown/hidden from the console and master, available as a separate source or combined with the scorebug (`?lt=0` for scorebug only). It is presentation state and not part of score undo.
-- Score engine: point labels `0/15/30/40/AD`, separate `tbPoints` for tie-break, `Game`, `Set`, tie-break toggle, format (advantage/golden point, games/set, super-tiebreak), serve indicator (auto on Game, manual correction), undo (in-memory, 30 snapshots), reset/resetAll.
+- Score engine: point labels `0/15/30/40/AD`, separate `tbPoints` for tie-break, `Game`, `Set`, tie-break toggle, format (advantage/golden point, games/set, super-tiebreak), serve indicator (auto on Game, manual correction), undo + redo (in-memory, 30 snapshots per direction), reset/resetAll.
 - Persistence to `data/matches.json`, atomic write with 400ms debounce and flush on exit; corrupt file is quarantined to `.corrupt-<ts>` and a fresh `match1` starts.
 - Global brand: uploaded logo (≤200KB, PNG/JPEG/SVG sanitized) + optional handle watermark.
 - `rev`-based change detection (client sends last `rev`; unchanged returns a tiny payload). `serverNow` never participates in change comparison.

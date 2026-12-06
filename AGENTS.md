@@ -31,7 +31,7 @@ Or double-click `start-mac.command` / `start-windows.bat`. Both open the master 
 | `score.js` | Score transition engine (points, games, sets, tie-break, format, reset) |
 | `master.html` | Control plane: all courts, create/delete, mini scoring, brand, server |
 | `controller.html` | Per-court operator console: giant point block, keypad, undo |
-| `overlay.html` | Transparent 1920×1080 96px scorebug at 48,48 (width follows longest name) + metal lower third (auto when visible; `?lt=0` suppresses) |
+| `overlay.html` | Transparent 1920×1080 96px scorebug at 48,48 (width follows longest name; `standard`, `sets2`, or `sets3` layout) + metal lower third (auto when visible; `?lt=0` suppresses) |
 | `lowerthird.html` | Metal lower-third-only source at 1500×300 centered bottom; Team A left, Team B right, names centered and auto-fit 48px, brand logo plate, black kicker tab |
 | `assets/lowerthird.svg` | Transparent metal frame + central logo plate for the lower third |
 | `data/matches.json` | Runtime state (atomic writes, debounced 400ms) |
@@ -47,13 +47,13 @@ Or double-click `start-mac.command` / `start-windows.bat`. Both open the master 
 1. **Server is the only writer of score.** Clients POST actions; the server mutates and returns state. Never compute score transitions in the browser.
 2. **No stored `setsWon`.** Sets won are derived from `teams`/`sets` comparison (`score.setWins`). The API's `setsWon` is computed, not persisted.
 3. **`points` (label) and `tbPoints` (number) are never interchanged.** Use `points` outside tie-break, `tbPoints` inside.
-4. **Undo is in memory only** (30 snapshots per match). Restart restores scores but empties the undo stack.
+4. **Undo and redo are in memory only** (30 snapshots per direction, per match). Undo pushes the current state onto the redo stack and vice versa; a new undoable score action clears the redo trail. Restart restores scores but empties both stacks.
 5. **`rev` logic:** every mutation bumps `match.rev` and global `state.rev`. Clients send `?rev=` and get `{unchanged:true}` when equal. `serverNow` must never participate in change comparison.
 6. **Atomic persistence:** write `matches.json.tmp` then rename; debounce 400ms; flush on SIGINT/SIGTERM. Corrupt JSON is renamed to `matches.json.corrupt-<epochMs>` and a fresh `match1` starts.
 7. **Brand is global** (one logo + handle for all courts). Logo bytes never enter polling payloads; only `{logoUrl, handle}` strings do.
 8. **Slug:** `^[a-z0-9][a-z0-9-]{0,23}$`; reserved words rejected; max 8 courts; the last remaining court cannot be deleted (`409 last_match`).
 9. **Team names are untrusted:** render via `textContent`/escaping, `maxlength` 40. The overlay shrinks names to fit; it never ellipsizes.
-10. **Lower third is presentation, not score.** `match.lowerThird = { visible, kicker, title, subtitle }` is persisted and server-authoritative, but `visible`/`lowerThird` never consume a score undo slot. `title`/`subtitle` are the left/right overrides; empty means use the match team names. Showing requires a team name or an override. The center plate carries the global brand logo (fallback PS); there is no generic padel emblem. Names are centered in their wings and auto-fit to 48px; there are no TIM A/TIM B labels. Text is sanitized and rendered via `textContent`.
+10. **Lower third is presentation, not score.** `match.lowerThird = { visible, kicker, title, subtitle }` is persisted and server-authoritative, but `visible`/`lowerThird` never consume a score undo slot. Likewise `match.layout` (`standard` | `sets2` | `sets3`) only changes the scorebug columns; it is persisted, presentation-only, and never part of undo. `title`/`subtitle` are the left/right overrides; empty means use the match team names. Showing requires a team name or an override. The center plate carries the global brand logo (fallback PS); there is no generic padel emblem. Names are centered in their wings and auto-fit to 48px; there are no TIM A/TIM B labels. Text is sanitized and rendered via `textContent`.
 11. **LAN trust model:** no auth. Never port-forward or expose to the internet. Mutating `POST`/`DELETE` requests with a cross-site `Origin` are rejected `403 forbidden`; GET stays open for overlays.
 
 ## Verification
@@ -93,7 +93,8 @@ Failure matrix to preserve: corrupt JSON quarantine, read-only `data/` → `pers
 - Keep the scorebug name column measured to the longest name; a flexible `1fr` name column reintroduces the empty gap the redesign removed.
 - The lower-third metal frame + logo plate are `assets/lowerthird.svg`, served at `/assets/lowerthird.svg` with an immutable cache; the HTML references it with a content hash (`?v=135715db`). Update the hash whenever the SVG changes.
 - The metal/gradient/bevel material is a deliberate lower-third-only exception; console and scorebug stay flat. Do not carry it onto other surfaces.
-- Debug/QA query flags on the overlay: `?bg=1` (teal test ground), `?sets=1` (show set-won dots), `?shadow=0` (disable cast shadow). These are not product defaults.
+- Debug/QA query flags on the overlay: `?bg=1` (teal test ground), `?sets=1` (show set-won dots), `?shadow=0` (disable cast shadow), `?layout=sets2` / `?layout=sets3` / `?layout=standard` (force a scorebug layout regardless of persisted state). These are not product defaults.
+- `sets2` / `sets3` layouts: 46px set columns (Set 1/2 or Set 1/2/3) + the 84px point column; completed sets come from `match.sets`, the live set from `teams[i].games`, future sets render a dim `–`. Keep the width math in sync (`numericCols`).
 
 ## Design
 

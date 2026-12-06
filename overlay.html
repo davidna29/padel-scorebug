@@ -51,6 +51,8 @@
     opacity: 0; visibility: hidden;
     transition: opacity 160ms ease, visibility 0s linear 160ms;
   }
+  .bug.sets2 { grid-template-columns: 96px minmax(0, 1fr) 46px 46px 84px; }
+  .bug.sets3 { grid-template-columns: 96px minmax(0, 1fr) 46px 46px 46px 84px; }
 
   .logo-cell {
     grid-column: 1; grid-row: 1 / 3;
@@ -104,6 +106,20 @@
   .pt-cell { grid-column: 4; border-left: 1px solid #E8E8E8; }
   .game-cell.a, .pt-cell.a { grid-row: 1; border-bottom: 1px solid #E8E8E8; }
   .game-cell.b, .pt-cell.b { grid-row: 2; }
+
+  /* Set layouts: Set 1/2 (+ Set 3) + current points. */
+  .bug.sets2 .game-cell, .bug.sets3 .game-cell { display: none; }
+  .bug.sets2 .pt-cell { grid-column: 5; }
+  .bug.sets3 .pt-cell { grid-column: 6; }
+  .set-cell { display: none; font-size: 22px; border-left: 1px solid #E8E8E8; }
+  .bug.sets2 .set-cell, .bug.sets3 .set-cell { display: grid; }
+  .bug.sets2 .set-cell.s3 { display: none; }
+  .set-cell.s1 { grid-column: 3; }
+  .set-cell.s2 { grid-column: 4; }
+  .set-cell.s3 { grid-column: 5; }
+  .set-cell.a { grid-row: 1; border-bottom: 1px solid #E8E8E8; }
+  .set-cell.b { grid-row: 2; }
+  .set-cell.dim { color: #7A7A7A; }
 
   .handle {
     margin-top: 8px; padding-left: 1px;
@@ -274,6 +290,9 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
         <span class="sets-dots" id="setsA" aria-hidden="true"></span>
       </div>
       <div class="num game-cell a" id="gameA">0</div>
+      <div class="num set-cell s1 a" id="setA1">–</div>
+      <div class="num set-cell s2 a" id="setA2">–</div>
+      <div class="num set-cell s3 a" id="setA3">–</div>
       <div class="num pt-cell a" id="ptA">0</div>
 
       <div class="name-cell b" id="nameCellB">
@@ -282,6 +301,9 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
         <span class="sets-dots" id="setsB" aria-hidden="true"></span>
       </div>
       <div class="num game-cell b" id="gameB">0</div>
+      <div class="num set-cell s1 b" id="setB1">–</div>
+      <div class="num set-cell s2 b" id="setB2">–</div>
+      <div class="num set-cell s3 b" id="setB3">–</div>
       <div class="num pt-cell b" id="ptB">0</div>
     </div>
     <div class="handle" id="handle"></div>
@@ -314,11 +336,13 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 (function () {
   'use strict';
 
-  var APP_VER = '1.3.1';
+  var APP_VER = '1.5.0';
   var slug = decodeURIComponent(location.pathname.replace(/^\/+/, '').replace(/\/+$/, ''));
   var params = new URLSearchParams(location.search);
   var showSets = params.get('sets') === '1';
   var showLT = params.get('lt') !== '0';
+  var layoutParam = params.get('layout');
+  var layoutOverride = (layoutParam === 'sets2' || layoutParam === 'sets3' || layoutParam === 'standard') ? layoutParam : null;
 
   if (params.get('shadow') === '0') document.body.classList.add('no-shadow');
   if (params.get('bg') === '1') document.body.classList.add('bg-test');
@@ -350,8 +374,14 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   var ltLogoImg = null;
 
   var els = {
-    0: { cell: $('nameCellA'), name: $('nameA'), game: $('gameA'), pt: $('ptA'), sets: $('setsA') },
-    1: { cell: $('nameCellB'), name: $('nameB'), game: $('gameB'), pt: $('ptB'), sets: $('setsB') }
+    0: {
+      cell: $('nameCellA'), name: $('nameA'), game: $('gameA'), pt: $('ptA'),
+      dots: $('setsA'), setCells: [$('setA1'), $('setA2'), $('setA3')]
+    },
+    1: {
+      cell: $('nameCellB'), name: $('nameB'), game: $('gameB'), pt: $('ptB'),
+      dots: $('setsB'), setCells: [$('setB1'), $('setB2'), $('setB3')]
+    }
   };
 
   function num(v) { return String(Number.isFinite(v) ? v : 0); }
@@ -455,7 +485,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   }
 
   function setSetsDots(i, wins) {
-    var host = els[i].sets;
+    var host = els[i].dots;
     host.innerHTML = '';
     if (!showSets) { host.classList.remove('on'); return; }
     host.classList.add('on');
@@ -552,12 +582,38 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     fitLtName(ltNameBEl);
   }
 
+  function renderSetCells(i, match) {
+    var sets = Array.isArray(match.sets) ? match.sets : [];
+    var liveGames = match.teams[i] ? match.teams[i].games : 0;
+    for (var k = 0; k < 3; k += 1) {
+      var cell = els[i].setCells[k];
+      var future = k > sets.length;
+      if (future) {
+        cell.textContent = '–';
+        cell.classList.add('dim');
+        continue;
+      }
+      var value;
+      if (k < sets.length) {
+        var set = sets[k] || {};
+        value = i === 0 ? set.a : set.b;
+      } else {
+        value = liveGames;
+      }
+      cell.textContent = num(value);
+      cell.classList.remove('dim');
+    }
+  }
+
   function render() {
     if (!MATCH) return;
     var m = MATCH;
+    var layout = layoutOverride || ((m.layout === 'sets2' || m.layout === 'sets3') ? m.layout : 'standard');
 
     if (!m.visible) hideBug();
     else showBug();
+    bugEl.classList.toggle('sets2', layout === 'sets2');
+    bugEl.classList.toggle('sets3', layout === 'sets3');
 
     handleEl.textContent = (BRAND && BRAND.handle) ? BRAND.handle : '';
     setLogo(BRAND && BRAND.logoUrl);
@@ -575,6 +631,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       els[i].pt.textContent = tb ? num(t.tbPoints) : t.points;
       els[i].cell.classList.toggle('serving', m.serving === i);
       setSetsDots(i, m.setsWon ? m.setsWon[i] : 0);
+      renderSetCells(i, m);
     }
 
     // Width follows the longest name; the score columns stay aligned.
@@ -591,7 +648,12 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       ? (10 + (maxWins > 0 ? maxWins * 7 + (maxWins - 1) * 5 : 0))
       : 0;
     var nameCol = maxName + 52 + setsWidth;
-    var width = Math.max(320, Math.min(980, 96 + nameCol + 60 + 84));
+    // Standard: game 60 + point 84. 2-set: two 46px set cells + point 84.
+    // 3-set: three 46px set cells + point 84.
+    var numericCols = layout === 'sets3'
+      ? (46 + 46 + 46 + 84)
+      : (layout === 'sets2' ? (46 + 46 + 84) : (60 + 84));
+    var width = Math.max(320, Math.min(980, 96 + nameCol + numericCols));
     bugEl.style.width = Math.round(width) + 'px';
 
     fitName(els[0].name);

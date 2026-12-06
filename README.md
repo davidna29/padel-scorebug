@@ -45,6 +45,8 @@ Padel Scorebug System adalah *control plane* untuk banyak lapangan plus *data pl
 | Overlay | `/<slug>` | Scorebug + lower third (bila aktif) transparan 1920×1080 untuk vMix/OBS |
 | Lower third | `/<slug>/lowerthird` | Lower third saja, untuk source terpisah |
 | Scorebug saja | `/<slug>?lt=0` | Scorebug tanpa lower third |
+| Scorebug 2 set | `/<slug>?layout=sets2` | Kolom Set 1/2 + poin (override URL) |
+| Scorebug 3 set | `/<slug>?layout=sets3` | Kolom Set 1/2/3 + poin (override URL) |
 
 Pola sinkronisasi: **server-authoritative state, replicated by polling**. Overlay 300ms, konsol 500ms, master 800ms. Perubahan dideteksi lewat `rev`, sehingga payload yang tidak berubah hanya puluhan byte.
 
@@ -54,11 +56,12 @@ Pola sinkronisasi: **server-authoritative state, replicated by polling**. Overla
 
 - **Multi-lapangan** — hingga 8 court, slug otomatis `matchN` atau bisa diedit.
 - **Mesin skor eksplisit** — `0 / 15 / 30 / 40 / AD`, `Game`, `Set`, tie-break, super tie-break, advantage/golden point.
-- **Undo instan** — 30 snapshot per match, satu pop per permintaan, hanya di memori.
+- **Undo + Redo instan** — 30 snapshot per match di masing-masing arah; aksi skor baru memutus jalur redo. Hanya di memori.
 - **Serve otomatis** — indikator serve berpindah saat `Game`, bisa dikoreksi manual.
 - **Persistensi aman** — tulis atomik `matches.json.tmp → rename`, debounce 400ms, flush saat shutdown. JSON rusak dikarantina.
 - **Brand global** — satu logo untuk scorebug dan lower third, plus handle scorebug; upload PNG/JPEG/SVG dengan sanitasi dan cache-busting.
 - **Scorebug terang** — bar putih, sel angka hitam, hairline, titik serve pink, nama penuh yang mengecil otomatis (tanpa ellipsis), fallback logo blok aksen.
+- **Tiga layout scorebug** — standar (game + poin), **2 kolom set** (Set 1/2 + poin), atau **3 kolom set** (Set 1/2/3 + poin) untuk laga final; pilih dari konsol operator atau override dengan `?layout=sets2` / `?layout=sets3`.
 - **Lower third metalik** — frame full-width di tengah bawah, nama Tim A/Tim B auto dari match dan **rata tengah** (auto-fit 48px), logo brand global di plate tengah, kicker tab hitam; override kiri/kanan dari konsol, preset Match/Kosongkan; source terpisah atau gabungan.
 - **Opsi QA/operasional** — `?bg=1` (latar uji), `?sets=1` (titik set), `?shadow=0` (tanpa bayangan), `?lt=0` (scorebug saja).
 - **Nol dependency** — hanya modul bawaan Node; instalasi = copy folder; offline penuh.
@@ -84,7 +87,7 @@ Master menampilkan setiap lapangan sebagai satu *lane*: nama tim, sel game/poin 
   <img src="docs/screenshots/controller.png" alt="Konsol operator: dua kartu tim dengan poin raksasa, keypad, Game/Set, Undo besar, dan kontrol global" width="100%">
 </p>
 
-Konsol lapangan punya dua kartu tim besar: nama, blok poin raksasa, sub-sel game/set, keypad besar, `Game`/`Set`, serve pill, `Undo` selebar layar, serta kontrol tie-break, serve, edit nama, format, **lower third**, show/hide scorebug, dan reset.
+Konsol lapangan punya dua kartu tim besar: nama, blok poin raksasa, sub-sel game/set, keypad besar, `Game`/`Set`, serve pill, tombol `Undo` dan `Redo`, serta kontrol tie-break, serve, edit nama, format, **layout scorebug (Standar / 2 Set / 3 Set)**, **lower third**, show/hide scorebug, dan reset.
 
 ### Overlay — full frame 1920×1080
 
@@ -415,6 +418,8 @@ Query flag opsional:
 |---|---|
 | `?shadow=0` | Matikan bayangan scorebug/lower third (untuk video yang sangat terang) |
 | `?sets=1` | Tampilkan titik kecil set yang dimenangkan (default mati) |
+| `?layout=sets2` | Layout 2 kolom set (Set 1/2) + poin |
+| `?layout=sets3` | Layout 3 kolom set (Set 1/2/3) + poin; `?layout=standard` memaksa layout standar |
 | `?lt=0` | Scorebug saja tanpa lower third |
 | `?bg=1` | Latar teal uji, hanya untuk QA — jangan dipakai saat siaran |
 

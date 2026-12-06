@@ -198,6 +198,12 @@
   }
   .undo:hover { background: #fff; }
   .undo:active { transform: translateY(1px); }
+  .undo-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .undo.secondary { background: transparent; color: var(--ink); border-color: rgba(239, 233, 218, .5); }
+  .undo.secondary:hover { background: rgba(239, 233, 218, .07); }
+  .undo:disabled { opacity: .4; cursor: default; }
+  .undo:disabled:hover { background: var(--paper); }
+  .undo.secondary:disabled:hover { background: transparent; }
   .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 8px; }
   .controls .btn { min-height: 48px; font-size: 10px; }
 
@@ -335,12 +341,20 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
   <div class="court-grid" id="courtGrid"></div>
 
   <div class="undo-wrap">
-    <button class="undo" type="button" id="undoBtn">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path>
-      </svg>
-      Undo langkah terakhir
-    </button>
+    <div class="undo-row">
+      <button class="undo" type="button" id="undoBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path>
+        </svg>
+        Undo
+      </button>
+      <button class="undo secondary" type="button" id="redoBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:scaleX(-1)">
+          <path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path>
+        </svg>
+        Redo
+      </button>
+    </div>
   </div>
 
   <div class="controls">
@@ -348,6 +362,9 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     <button class="btn" type="button" id="serveBtn">Serve</button>
     <button class="btn" type="button" id="namesBtn">Edit nama</button>
     <button class="btn" type="button" id="formatBtn">Format</button>
+    <button class="btn" type="button" data-layout="standard">Bug Std</button>
+    <button class="btn" type="button" data-layout="sets2">Bug 2 Set</button>
+    <button class="btn" type="button" data-layout="sets3">Bug 3 Set</button>
     <button class="btn" type="button" id="ltBtn">Lower third</button>
     <button class="btn" type="button" id="visibleBtn">Sembunyikan</button>
     <button class="btn danger" type="button" id="resetBtn">Reset</button>
@@ -495,7 +512,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 (function () {
   'use strict';
 
-  var APP_VER = '1.3.1';
+  var APP_VER = '1.5.0';
   var matchSlug = (function () {
     var m = location.pathname.match(/^\/([^/]+)\/control\/?$/);
     return m ? decodeURIComponent(m[1]) : '';
@@ -688,6 +705,16 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     var serveBtn = $('#serveBtn');
     serveBtn.textContent = 'Serve: Tim ' + (MATCH.serving === 0 ? 'A' : 'B');
 
+    var currentLayout = (MATCH.layout === 'sets2' || MATCH.layout === 'sets3')
+      ? MATCH.layout
+      : 'standard';
+    document.querySelectorAll('[data-layout]').forEach(function (el) {
+      el.classList.toggle('on', el.getAttribute('data-layout') === currentLayout);
+    });
+
+    $('#undoBtn').disabled = !(DATA && DATA.canUndo);
+    $('#redoBtn').disabled = !(DATA && DATA.canRedo);
+
     $('#visibleBtn').textContent = MATCH.visible ? 'Sembunyikan' : 'Tampilkan';
   }
 
@@ -697,9 +724,10 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       '<p>Kembali ke master untuk membuat atau membuka lapangan lain.</p>' +
       '<a class="btn primary" href="/" style="text-decoration:none;display:inline-block">Buka master</a></div>';
     $('#undoBtn').disabled = true;
-    ['tbBtn', 'serveBtn', 'namesBtn', 'formatBtn', 'ltBtn', 'visibleBtn', 'resetBtn'].forEach(function (id) {
+    ['tbBtn', 'serveBtn', 'namesBtn', 'formatBtn', 'ltBtn', 'visibleBtn', 'resetBtn', 'redoBtn'].forEach(function (id) {
       var el = $('#' + id); if (el) el.disabled = true;
     });
+    document.querySelectorAll('[data-layout]').forEach(function (el) { el.disabled = true; });
   }
 
   /* ----------------------------- Actions ----------------------------- */
@@ -738,6 +766,16 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       return;
     }
 
+    var layoutChoice = event.target.closest('[data-layout]');
+    if (layoutChoice && MATCH) {
+      var nextLayout = layoutChoice.getAttribute('data-layout');
+      var layoutLabel = nextLayout === 'sets3'
+        ? 'Scorebug: 3 kolom set'
+        : (nextLayout === 'sets2' ? 'Scorebug: 2 kolom set' : 'Scorebug: standar');
+      action({ action: 'layout', value: nextLayout }, layoutLabel);
+      return;
+    }
+
     var btn = event.target.closest('[data-act]');
     if (!btn || !MATCH) return;
     var act = btn.getAttribute('data-act');
@@ -761,6 +799,9 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
   $('#undoBtn').addEventListener('click', function () {
     action({ action: 'undo' }, 'Undo');
+  });
+  $('#redoBtn').addEventListener('click', function () {
+    action({ action: 'redo' }, 'Redo');
   });
   $('#tbBtn').addEventListener('click', function () {
     action({ action: 'tb', on: !MATCH.tiebreak }, MATCH.tiebreak ? 'Tie-break dimatikan' : 'Tie-break aktif');
